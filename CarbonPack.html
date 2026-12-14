@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carbon Pack 低碳优选智能体</title>
+<style>
+  :root{
+    --ink:#14231c;
+    --muted:#5b6f64;
+    --line:#dfe8e2;
+    --bg:#f3f7f4;
+    --card:#ffffff;
+    --teal:#1d6b45;
+    --teal-deep:#123f2c;
+    --teal-soft:#e3f0e8;
+    --green:#1d6b45;
+    --green-deep:#123f2c;
+    --green-soft:#e3f0e8;
+    --amber:#a86a10;
+    --amber-soft:#fdf3e1;
+    --red:#9c3a2f;
+    --red-soft:#fbeae7;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+  .page{max-width:1280px;margin:0 auto;padding:26px 20px 54px}
+
+  header{
+    background:linear-gradient(130deg,var(--teal-deep) 0%,var(--teal) 78%,#237a52 100%);
+    border-radius:18px;color:#fff;padding:30px 34px 26px;position:relative;overflow:hidden;
+    box-shadow:0 10px 30px rgba(18,63,44,.20);
+  }
+  header::after{content:"";position:absolute;right:-40px;top:-60px;width:260px;height:260px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,255,255,.12) 0%,rgba(255,255,255,0) 68%)}
+  .brand{display:flex;align-items:center;gap:12px}
+  .mark{width:42px;height:42px;flex:none}
+  header h1{font-size:24px;letter-spacing:.5px}
+  header .sub{margin-top:8px;font-size:13.5px;color:rgba(255,255,255,.85);max-width:860px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .chip{font-size:12px;padding:4px 12px;border-radius:99px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.24)}
+
+  .filterbar{
+    margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:13px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+  }
+  .f-label{font-size:13px;color:var(--muted);font-weight:600;flex:none}
+  .seg{display:inline-flex;background:#eaf3f1;border-radius:10px;padding:3px;flex-wrap:wrap}
+  .seg button{
+    border:0;background:transparent;padding:7px 15px;font-size:13.5px;border-radius:8px;cursor:pointer;
+    color:var(--muted);font-weight:600;font-family:inherit;transition:.18s;
+  }
+  .seg button.on{background:var(--teal);color:#fff;box-shadow:0 2px 8px rgba(14,117,104,.28)}
+  .search{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .search input{
+    width:250px;max-width:56vw;padding:9px 13px;border:1px solid var(--line);border-radius:9px;
+    font-size:13.5px;font-family:inherit;outline:none;
+  }
+  .search input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,117,104,.10)}
+  .search button{border:0;background:var(--teal-deep);color:#fff;padding:9px 18px;border-radius:9px;font-size:13.5px;cursor:pointer;font-family:inherit}
+  .search button:hover{background:#1a5a3b}
+
+  .toolbar{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:11px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .sortnote{font-size:12.5px;color:var(--muted);flex:1 1 300px;min-width:0}
+  .sortnote b{color:var(--teal-deep);font-weight:600}
+
+  .callout{
+    margin-top:12px;background:var(--amber-soft);border:1px solid #efddba;border-radius:12px;
+    padding:11px 16px;font-size:13px;color:#6b4d12;
+  }
+  .callout b{color:var(--amber)}
+
+  details.std{
+    margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0;overflow:hidden;
+  }
+  details.std summary{
+    list-style:none;cursor:pointer;padding:13px 18px;font-size:14.5px;font-weight:700;color:var(--teal-deep);
+    display:flex;align-items:center;gap:8px;user-select:none;
+  }
+  details.std summary::-webkit-details-marker{display:none}
+  details.std summary::before{content:"▸";transition:.2s;color:var(--teal)}
+  details.std[open] summary::before{transform:rotate(90deg)}
+  .std-body{display:grid;grid-template-columns:repeat(auto-fit,minmax(285px,1fr));gap:14px;padding:2px 18px 18px}
+  .std-card{background:#f7fbfa;border:1px solid var(--line);border-radius:12px;padding:13px 15px;font-size:12.5px}
+  .std-card h4{font-size:13px;color:var(--teal-deep);margin-bottom:7px}
+  .std-card .f{font-family:Consolas,monospace;background:var(--teal-soft);color:var(--teal-deep);
+    padding:2px 8px;border-radius:6px;display:inline-block;margin:2px 0;font-size:12px}
+  .std-card ul{margin-left:16px;color:#3d5450}
+  .std-card li{margin:3px 0}
+  .std-card .tag{display:inline-block;font-size:11px;background:var(--teal-soft);color:var(--teal-deep);
+    border-radius:99px;padding:1px 9px;margin:1px 2px}
+
+  .panel{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:none}
+
+
+/* ===== 参与式评分工作台 ===== */
+  .wiz{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .wiz-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:15px 20px 13px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#f6faf8,#fff)}
+  .wiz-head h2{font-size:15.5px;color:var(--green-deep)}
+  .wiz-head .hint{font-size:12px;color:var(--muted);flex:1;min-width:180px}
+  .wiz-head select{font-family:inherit;font-size:12.5px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);outline:none;cursor:pointer}
+  .wiz-head select:focus{border-color:var(--green)}
+  .wiz-head button{border:0;background:#eef4f0;color:var(--muted);font-family:inherit;font-size:12.5px;padding:7px 14px;border-radius:8px;cursor:pointer}
+  .wiz-head button:hover{background:var(--green-soft);color:var(--green-deep)}
+  .wiz-body{padding:16px 20px 18px}
+  .wiz-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  @media (max-width:1000px){.wiz-grid{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:620px){.wiz-grid{grid-template-columns:1fr}}
+  .dim{border:1px solid var(--line);border-radius:12px;padding:12px 13px;background:#fbfdfc}
+  .dim-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px}
+  .dim-head b{font-size:12.5px;color:var(--green-deep)}
+  .dim-head span{font-size:11px;color:var(--muted)}
+  .opt{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:9px;padding:7px 9px;margin-bottom:7px;cursor:pointer;transition:.15s;background:#fff}
+  .opt:hover{border-color:#9cc3ac}
+  .opt input{display:none}
+  .opt .dot{width:14px;height:14px;border-radius:50%;border:1.6px solid #c3d5ca;flex:none;margin-top:2px;position:relative}
+  .opt .dot::after{content:"";position:absolute;inset:2.5px;border-radius:50%;background:transparent;transition:.15s}
+  .opt .txt{font-size:11.5px;line-height:1.45;color:#41564b}
+  .opt .txt i{display:block;font-style:normal;font-size:10.5px;color:#8a9b91;margin-top:1px}
+  .opt.sel{border-color:var(--green);background:var(--green-soft);box-shadow:0 2px 8px rgba(29,107,69,.08)}
+  .opt.sel .dot{border-color:var(--green);background:var(--green)}
+  .opt.sel .dot::after{background:#fff}
+  .opt.sel .txt{color:var(--green-deep)}
+  .wiz-result{margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;gap:14px;border-top:1px dashed var(--line);padding-top:14px}
+  .wz-scores{display:flex;gap:10px;flex-wrap:wrap}
+  .wz-chip{font-size:11.5px;border:1px solid var(--line);border-radius:9px;padding:5px 11px;background:#f7fbf8;color:var(--muted);min-width:86px;text-align:center}
+  .wz-chip b{display:block;font-size:14px;color:var(--ink)}
+  .wz-chip.done{border-color:#b9d8c4;background:var(--green-soft)}
+  .wz-chip.done b{color:var(--green-deep)}
+  .wz-total{font-size:12.5px;color:var(--muted)}
+  .wz-total b{font-size:24px;color:var(--green-deep);margin-right:4px}
+  .wz-verdict{font-size:11.5px;border-radius:99px;padding:3px 12px;font-weight:700}
+  .wz-verdict.hi{background:var(--green-soft);color:var(--green-deep)}
+  .wz-verdict.mid{background:var(--amber-soft);color:var(--amber)}
+  .wz-verdict.lo{background:var(--red-soft);color:var(--red)}
+  .wz-recs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted)}
+  .wz-recs button{border:1px solid #b9d8c4;background:#fff;color:var(--green-deep);font-size:11.5px;border-radius:99px;padding:3px 11px;cursor:pointer;font-family:inherit}
+  .wz-recs button:hover{background:var(--green-soft)}
+  .wz-note{font-size:11px;color:#93a49a;margin-top:8px;line-height:1.6}
+  .panel.show{display:block}
+  .panel h3{font-size:15px;color:var(--teal-deep);margin-bottom:10px}
+  .panel .close{float:right;border:0;background:#eaf3f1;width:26px;height:26px;border-radius:8px;cursor:pointer;color:var(--muted);font-size:14px;line-height:1}
+  .lookup-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+  .srch-sub{font-size:11.5px;font-weight:700;color:var(--teal-deep);margin:11px 0 2px;padding-left:8px;border-left:3px solid #9cc3ac}
+  .lookup-list button{border:1px solid var(--line);background:#f7fbfa;border-radius:99px;padding:6px 14px;font-size:13px;cursor:pointer;font-family:inherit;color:var(--ink)}
+  .lookup-list button:hover{border-color:var(--teal);color:var(--teal)}
+  .unknown{background:var(--red-soft);border:1px solid #efcfc9;color:var(--red);border-radius:10px;padding:10px 14px;font-size:13.5px}
+  .unknown b{font-weight:700}
+
+  .detail-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:22px}
+  @media (max-width:820px){.detail-grid{grid-template-columns:1fr}}
+  .kv{width:100%;border-collapse:collapse;font-size:13px}
+  .kv td{padding:6px 8px;border-bottom:1px dashed #e4eeec;vertical-align:top}
+  .kv td:first-child{color:var(--muted);white-space:nowrap;width:104px}
+  .src-tags{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+  .src-tag{font-size:11.5px;border-radius:99px;padding:2px 11px;background:var(--teal-soft);color:var(--teal-deep);border:1px solid #c8e3df}
+  .cat-tag{font-size:11.5px;border-radius:99px;padding:2px 11px;background:#eef4f0;color:#4b615c;border:1px solid #dbe7e3}
+  .bars{display:flex;flex-direction:column;gap:9px}
+  .bar-row{font-size:12.5px}
+  .bar-label{display:flex;justify-content:space-between;margin-bottom:3px}
+  .bar-track{height:8px;background:#eaf3f1;border-radius:99px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:99px;background:var(--teal);transition:width .5s ease}
+  .score-total{margin-top:10px;font-size:13px;color:var(--muted)}
+  .score-total b{font-size:20px;color:var(--teal-deep)}
+  .no-score{font-size:12.5px;color:var(--muted);background:#f4f8f7;border:1px dashed var(--line);border-radius:10px;padding:12px 14px}
+
+  .board{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .board-head{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px}
+  .board-head h2{font-size:15.5px;color:var(--teal-deep)}
+  .board-head span{font-size:12px;color:var(--muted)}
+  .scroll{overflow-x:auto;max-height:70vh;overflow-y:auto}
+  table.rank{width:100%;border-collapse:collapse;min-width:1020px}
+  table.rank thead th{
+    background:#eef6f4;font-size:11.5px;color:var(--muted);font-weight:600;text-align:left;
+    padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;z-index:2;
+  }
+  table.rank thead th.num{text-align:right}
+  table.rank thead th.cf{background:#dcefeb;color:var(--teal-deep)}
+  table.rank tbody td{padding:9px 8px;border-bottom:1px solid #eef4f2;font-size:12.5px;vertical-align:top}
+  table.rank tbody tr{cursor:pointer;transition:background .15s}
+  table.rank tbody tr:hover{background:#f5faf9}
+  td.num{text-align:right;font-variant-numeric:tabular-nums}
+  td.name b{font-size:13px}
+  td.name small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+  td.cf{background:#f4faf8;font-variant-numeric:tabular-nums;text-align:right}
+  .cat-pills{display:flex;flex-wrap:wrap;gap:4px}
+  .cat-pill{font-size:10.5px;background:#eef4f0;color:#4b615c;border-radius:99px;padding:1px 8px;white-space:nowrap}
+  .rk{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:8px;font-size:12px;font-weight:700;background:#eaf3f1;color:var(--muted)}
+  .rk.g1{background:#f5e9c8;color:#7a5a0d}
+  .rk.g2{background:#eceff1;color:#54626b}
+  .rk.g3{background:#f4e6da;color:#7b4f2a}
+  .score-pill{display:inline-block;padding:2px 9px;border-radius:99px;font-weight:700;font-size:12.5px}
+  .score-pill.hi{background:var(--teal-soft);color:var(--teal-deep)}
+  .score-pill.mid{background:var(--amber-soft);color:var(--amber)}
+  .score-pill.lo{background:var(--red-soft);color:var(--red)}
+  .score-pill.na{background:#f0f3f2;color:#9aaba7}
+  .score-pill.est{background:#f6fbf8;color:#3f7a5c;border:1px dashed #a9cfb8;font-weight:600}
+  .mch{display:block;font-size:10.5px;color:#7b8f84;margin-top:3px}
+  table.rank tbody tr.m-hi{background:#f3faf6;box-shadow:inset 3px 0 0 #1d6b45}
+  table.rank tbody tr.m-mid{background:#fdfaf1;box-shadow:inset 3px 0 0 #d9a13c}
+  table.rank tbody tr.m-lo td{color:#8a9b91}
+  .gap-tag{display:inline-block;font-size:10.5px;color:#9c3a2f;background:#fbeae7;border-radius:6px;padding:0 6px;margin-top:3px}
+  .chk{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);cursor:pointer;margin-left:auto;flex:none}
+  .chk input{accent-color:#1d6b45;width:14px;height:14px}
+  .seg button:disabled{opacity:.45;cursor:not-allowed}
+  .wz-go{border:0;background:#1d6b45;color:#fff;font-family:inherit;font-size:12px;font-weight:700;border-radius:99px;padding:6px 16px;cursor:pointer}
+  .wz-go:hover{background:#123f2c}
+  .score-note{font-size:11.5px;color:#8a9b91;margin:9px 3px 0;line-height:1.7}
+  .score-note b{color:#5b7a68}
+  .mk{display:inline-block;width:9px;height:9px;border-radius:2px;vertical-align:middle;margin:0 2px}
+  td.fit{font-size:11.5px;color:var(--muted);min-width:150px;max-width:230px}
+  td.recy{font-size:11.5px;color:#54685f;min-width:120px;max-width:170px}
+  .dash{color:#b3bfbc}
+
+  /* ===== 用途匹配工作台 ===== */
+  .usematch{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;
+    box-shadow:0 6px 22px rgba(18,63,44,.06)}
+  .um-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;padding:14px 20px 12px;
+    background:linear-gradient(180deg,#f2f9f5,#fff);border-bottom:1px solid var(--line)}
+  .um-head h2{font-size:15.5px;color:var(--teal-deep)}
+  .um-hint{font-size:12px;color:var(--muted);flex:1;min-width:220px}
+  .um-body{padding:15px 20px 17px}
+  .um-step{font-size:11.5px;font-weight:700;color:var(--teal);margin:0 0 7px;letter-spacing:.3px}
+  .um-step i{font-style:normal;display:inline-flex;width:16px;height:16px;border-radius:50%;background:var(--teal-soft);
+    color:var(--teal-deep);align-items:center;justify-content:center;font-size:10px;margin-right:5px}
+  .um-roles{display:flex;flex-wrap:wrap;gap:8px}
+  .um-role{border:1px solid var(--line);background:#fbfdfc;border-radius:11px;padding:8px 13px;text-align:left;
+    cursor:pointer;font-family:inherit;transition:.15s;color:var(--ink);line-height:1.35}
+  .um-role b{display:block;font-size:12.5px}
+  .um-role span{display:block;font-size:10.5px;color:#8a9b91;margin-top:1px}
+  .um-role:hover{border-color:#9cc3ac}
+  .um-role.on{border-color:var(--teal);background:var(--teal-soft);box-shadow:0 2px 10px rgba(29,107,69,.10)}
+  .um-role.on b{color:var(--teal-deep)}
+  .um-role.on span{color:#4f7a64}
+  .um-input{margin-top:12px;display:flex;flex-wrap:wrap;gap:10px}
+  .um-input textarea{flex:1 1 380px;min-height:62px;resize:vertical;padding:10px 13px;border:1px solid var(--line);
+    border-radius:11px;font-family:inherit;font-size:13.5px;line-height:1.65;outline:none;background:#fcfefd;color:var(--ink)}
+  .um-input textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(29,107,69,.09)}
+  .um-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;flex:0 1 auto}
+  .um-run{border:0;background:var(--teal);color:#fff;font-family:inherit;font-size:13.5px;font-weight:700;
+    padding:11px 19px;border-radius:10px;cursor:pointer;white-space:nowrap}
+  .um-run:hover{background:var(--teal-deep)}
+  .um-ghost{border:1px solid var(--line);background:#fff;color:var(--muted);font-family:inherit;font-size:12.5px;
+    padding:10px 13px;border-radius:10px;cursor:pointer;white-space:nowrap}
+  .um-ghost:hover{border-color:var(--teal);color:var(--teal)}
+  .um-tip{flex:1 1 100%;font-size:11.5px;color:#93a49a;line-height:1.6}
+  .um-kw{margin-top:13px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:24px}
+  .um-kw .lb,.um-uses .lb{font-size:11.5px;color:var(--muted);font-weight:600;flex:none}
+  .kw-chip{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;border:1px solid #cfe3d7;background:#f3faf5;
+    color:var(--teal-deep);border-radius:99px;padding:3px 5px 3px 10px}
+  .kw-chip i{font-style:normal;color:#8a9b91}
+  .kw-chip button{border:0;background:transparent;color:#9aaba7;cursor:pointer;font-size:13px;line-height:1;padding:0 2px;font-family:inherit}
+  .kw-chip button:hover{color:var(--red)}
+  .um-flags{margin-top:9px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+  .um-flag{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);cursor:pointer}
+  .um-flag input{accent-color:var(--teal);width:14px;height:14px}
+  .um-uses{margin-top:11px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .use-chip{border:1px solid var(--line);background:#fbfdfc;border-radius:99px;padding:5px 12px;font-size:12px;
+    font-family:inherit;color:#4b615c;cursor:pointer;transition:.15s}
+  .use-chip:hover{border-color:#9cc3ac;color:var(--teal-deep)}
+  .use-chip.on{background:var(--teal-deep);border-color:var(--teal-deep);color:#fff}
+  .use-chip.on::after{content:" ✓";font-size:11px;opacity:.9}
+  .um-result{margin-top:14px}
+  .um-sum{font-size:12.5px;color:var(--muted);padding:10px 2px;border-top:1px dashed var(--line);line-height:1.7}
+  .um-sum b{color:var(--teal-deep)}
+  .um-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(288px,1fr));gap:11px;margin-top:4px}
+  .um-card{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fcfefd}
+  .um-card.top{border-color:#b9d8c4;background:#f6fbf8;box-shadow:0 3px 12px rgba(29,107,69,.07)}
+  .um-card .row1{display:flex;align-items:flex-start;gap:8px;justify-content:space-between}
+  .um-card .nm{font-size:13px;font-weight:700;line-height:1.4}
+  .um-card .nm small{display:block;font-weight:400;font-size:11px;color:var(--muted);margin-top:2px;line-height:1.5}
+  .um-rel{flex:none;font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;background:var(--teal-soft);color:var(--teal-deep);font-variant-numeric:tabular-nums}
+  .um-rel.mid{background:var(--amber-soft);color:var(--amber)}
+  .um-rel.lo{background:#f0f3f2;color:#7b8f84}
+  .um-why{margin-top:8px;display:flex;flex-wrap:wrap;gap:5px}
+  .um-why span{font-size:10.5px;background:#eef6f0;color:#3f7a5c;border-radius:6px;padding:1px 7px}
+  .um-risk{margin-top:7px;font-size:11px;color:#9a6513;line-height:1.55;background:var(--amber-soft);border-radius:8px;padding:5px 9px}
+  .um-meta{margin-top:8px;font-size:11.5px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap}
+  .um-meta b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .um-card .btnline{margin-top:9px;display:flex;gap:7px}
+  .um-card button{border:1px solid var(--line);background:#fff;border-radius:7px;font-size:11.5px;font-family:inherit;
+    color:var(--teal-deep);padding:4px 10px;cursor:pointer}
+  .um-card button:hover{background:var(--teal-soft);border-color:#b9d8c4}
+  .um-foot{margin-top:11px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .um-foot .cnt{font-size:11px;color:#93a49a;flex:1;min-width:200px;line-height:1.6}
+  .um-empty{font-size:12.5px;color:var(--amber);background:var(--amber-soft);border:1px solid #efddba;border-radius:10px;padding:10px 13px;margin-top:10px}
+
+  /* ===== 单品数量测算 ===== */
+  .qtybox{display:flex;align-items:center;gap:7px;flex:none;flex-wrap:wrap}
+  .qtybox .ql{font-size:12px;color:var(--muted);font-weight:600}
+  .qtybox input{width:92px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font-family:inherit;font-size:13px;outline:none;text-align:right}
+  .qtybox input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(29,107,69,.09)}
+  .qtybox .qp{display:inline-flex;gap:4px}
+  .qtybox .qp button{border:1px solid var(--line);background:#fff;color:var(--muted);font-size:11.5px;border-radius:7px;padding:3px 7px;cursor:pointer;font-family:inherit}
+  .qtybox .qp button.on{background:var(--teal-soft);border-color:#b9d8c4;color:var(--teal-deep);font-weight:700}
+
+  .calc{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .calc-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;padding:14px 20px 12px;
+    background:linear-gradient(180deg,#f6faf8,#fff);border-bottom:1px solid var(--line)}
+  .calc-head h2{font-size:15.5px;color:var(--teal-deep)}
+  .calc-hint{font-size:12px;color:var(--muted);flex:1;min-width:240px}
+  .calc-body{padding:15px 20px 17px}
+  .calc-form{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+  .cf-field{display:flex;flex-direction:column;gap:5px}
+  .cf-field span{font-size:11.5px;color:var(--muted);font-weight:600}
+  .cf-field select,.cf-field input{font-family:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);outline:none}
+  .cf-field select{max-width:340px;min-width:230px}
+  .cf-field input{width:132px;text-align:right;font-variant-numeric:tabular-nums}
+  .cf-field select:focus,.cf-field input:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(29,107,69,.09)}
+  .cf-presets{display:flex;gap:5px;flex-wrap:wrap;padding-bottom:2px}
+  .cf-presets button{border:1px solid var(--line);background:#fff;color:var(--muted);font-size:11.5px;border-radius:8px;padding:7px 10px;cursor:pointer;font-family:inherit}
+  .cf-presets button.on{background:var(--teal-soft);border-color:#b9d8c4;color:var(--teal-deep);font-weight:700}
+  .cf-copy{margin-left:auto;border:0;background:var(--teal-deep);color:#fff;font-family:inherit;font-size:12px;padding:9px 14px;border-radius:9px;cursor:pointer}
+  .cf-copy:hover{background:#0f3426}
+  .calc-sum{margin-top:14px;display:flex;flex-wrap:wrap;gap:9px}
+  .cs-item{border:1px solid var(--line);background:#fbfdfc;border-radius:10px;padding:8px 13px;min-width:126px}
+  .cs-item span{display:block;font-size:11px;color:var(--muted)}
+  .cs-item b{font-size:16px;color:var(--teal-deep);font-variant-numeric:tabular-nums}
+  .cs-item b i{font-style:normal;font-size:11px;color:var(--muted);font-weight:400;margin-left:2px}
+  .cs-item.key{border-color:#b9d8c4;background:#f3faf6}
+  .calc-steps{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px;display:flex;flex-direction:column;gap:7px}
+  .calc-steps h4,.calc-verify h4{font-size:12.5px;color:var(--teal-deep);margin-bottom:2px}
+  .stp{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;line-height:1.75}
+  .stp em{flex:none;width:18px;height:18px;border-radius:50%;background:var(--teal-soft);color:var(--teal-deep);font-style:normal;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:2px}
+  .stp code{font-family:Consolas,"Courier New",monospace;background:#f4f8f6;border:1px solid #e7f0ea;border-radius:6px;padding:1px 7px;font-size:12px;color:#20493a;word-break:break-all}
+  .stp .res{color:var(--teal-deep);font-weight:700}
+  .stp small{color:#8a9b91;font-size:11px}
+  .calc-verify{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+  .vf{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:12px;padding:6px 0;border-bottom:1px solid #f0f5f2}
+  .vf:last-child{border-bottom:0}
+  .vf-b{flex:none;font-size:10.5px;font-weight:700;border-radius:99px;padding:1px 9px}
+  .vf-b.ok{background:var(--teal-soft);color:var(--teal-deep)}
+  .vf-b.no{background:var(--red-soft);color:var(--red)}
+  .vf b{font-size:12px;color:var(--ink);flex:none}
+  .vf code{font-family:Consolas,monospace;font-size:11.5px;color:#41564b;background:#f6faf8;border-radius:5px;padding:1px 6px}
+  .vf .gap{color:#8a9b91;font-size:11.5px}
+  .calc-note{margin-top:10px;font-size:11px;color:#93a49a;line-height:1.7}
+  .calc-jump{margin-top:10px;border:1px solid #b9d8c4;background:var(--teal-soft);color:var(--teal-deep);font-family:inherit;font-size:12px;padding:7px 13px;border-radius:9px;cursor:pointer}
+  .calc-jump:hover{background:#d5e9dc}
+
+  footer{margin-top:20px;font-size:11.5px;color:var(--muted);line-height:1.9}
+  footer b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <rect x="6" y="14" width="30" height="24" rx="4" fill="rgba(255,255,255,.16)"/>
+        <path d="M12 14v-2a6 6 0 0 1 6-6h14a6 6 0 0 1 6 6v2" stroke="#fff" stroke-width="2.4"/>
+        <path d="M15 22h12M15 28h8" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="36" cy="32" r="9" fill="#fff" opacity=".18"/>
+        <path d="M32.5 32l2.5 2.5 4.8-5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <h1>Carbon Pack 低碳优选智能体</h1>
+    </div>
+    <p class="sub">五大人群一站式包装选型：整合中小商家、电商品牌、学生竞赛、后勤采购、新品开发五份数据库与《绿色包装方案智能体计算评分打分评测标准》，支持预算 / 绿色 / 低碳三种目标排序，并开放“参与式评分”——亲手选档打分，看得见的评分过程与选型结果。<b style="color:#fff">新增“用途匹配”</b>：选身份、用一句话说需求，自动提取关键词并给出语义相近的材料，不必输入准确名称。并配套<b style="color:#fff">“单品数量测算”</b>：输入件数即逐步展开成本、总重、总碳，并自动反向验证。</p>
+    <div class="chips">
+      <span class="chip" id="chipCount">收录材料：— 款</span>
+      <span class="chip">五大人群视图</span>
+      <span class="chip">用途匹配：说话即查</span>
+      <span class="chip">碳足迹：材料阶段筛查级</span>
+      <span class="chip">四维评分：满分 100</span>
+      <span class="chip">数量测算：N 可调，含 3% 损耗</span>
+    </div>
+  </header>
+
+  <section class="usematch" id="usematch">
+    <div class="um-head">
+      <h2>我要做什么 · 用途匹配</h2>
+      <span class="um-hint">先选身份，再用一句话说清用途：系统提取关键词 → 匹配用途选项 → 推荐材料，并按语义相近度排序（同义、近义、同类都能命中，不要求字面一致）。</span>
+    </div>
+    <div class="um-body">
+      <p class="um-step"><i>1</i>选择你的身份（决定匹配的材料库范围与常用用途）</p>
+      <div class="um-roles" id="umRoles" role="group" aria-label="使用人员身份"></div>
+
+      <p class="um-step" style="margin-top:13px"><i>2</i>一句话说明你要做什么（自然语言即可，不必写材料名）</p>
+      <div class="um-input">
+        <textarea id="umText" rows="2" aria-label="用途描述"></textarea>
+        <div class="um-actions">
+          <button class="um-run" id="umRun">识别用途并匹配</button>
+          <button class="um-ghost" id="umExample">填入示例</button>
+        </div>
+        <span class="um-tip" id="umTip">示例：中午 800 份热菜要打包外带，怕汤汁洒，预算尽量低，最好能回收</span>
+      </div>
+      <div class="um-flags">
+        <label class="um-flag"><input type="checkbox" id="umCheap"> 预算敏感（优先低成本）</label>
+        <label class="um-flag"><input type="checkbox" id="umGreen"> 偏好环保（可降解 / 可回收优先）</label>
+      </div>
+
+      <div class="um-kw" id="umKw"></div>
+      <div class="um-uses" id="umUses"></div>
+      <div class="um-result" id="umResult"></div>
+    </div>
+  </section>
+
+  <div class="filterbar">
+    <span class="f-label">应用人群</span>
+    <div class="seg" id="srcSeg" role="group" aria-label="人群筛选">
+      <button class="on" data-src="all">全部</button>
+      <button data-src="中小商家">中小商家</button>
+      <button data-src="电商品牌">电商品牌</button>
+      <button data-src="学生竞赛">学生竞赛</button>
+      <button data-src="后勤采购">后勤采购</button>
+      <button data-src="新品开发">新品开发</button>
+    </div>
+    <div class="search">
+      <input id="q" type="text" placeholder="查材料或说需求：热菜打包 / 防摔快递箱 / 饭盒…" aria-label="查询包装名称或用途">
+      <button id="btnSearch">查询</button>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="seg" role="group" aria-label="排序目标">
+      <button id="btnBudget" class="on" aria-pressed="true">预算优先</button>
+      <button id="btnGreen" aria-pressed="false">绿色优先</button>
+      <button id="btnCarbon" aria-pressed="false">低碳优先</button>
+      <button id="btnUse" aria-pressed="false" disabled>用途匹配</button>
+      <button id="btnMatch" aria-pressed="false" disabled>匹配我的评分</button>
+    </div>
+    <div class="qtybox">
+      <span class="ql">单品数量 N</span>
+      <input id="qtyInput" type="number" min="1" max="1000000" step="1" value="1000" aria-label="单品数量">
+      <div class="qp" id="qtyPresets">
+        <button data-q="100">100</button>
+        <button data-q="500">500</button>
+        <button data-q="1000" class="on">1000</button>
+        <button data-q="5000">5000</button>
+      </div>
+    </div>
+    <span class="sortnote" id="sortNote"></span>
+    <label class="chk" title="源表未评分的材料，按材质归类推定分值；取消勾选即回到“暂无”">
+      <input type="checkbox" id="cbEst" checked> 含推定评分
+    </label>
+  </div>
+
+  <div class="callout">数据口径：<b>成本 = 单价 × N × 1.03</b>（N 为单品数量，可在工具栏或下方测算台修改，默认 1000；损耗率 3%）；<b>碳足迹 = 净重 × 碳排因子</b>（材料阶段筛查级）；<b>环保总分 = S1+S2+S3+S4</b>——源表实评 11 款，其余按材质归类“推定”（虚线标签，可取消勾选隐藏）；<b>库外材料仍一律“暂无”，不做估算</b>。</div>
+
+  <section class="calc" id="calc">
+    <div class="calc-head">
+      <h2>单品数量测算 · 全过程可复核</h2>
+      <span class="calc-hint">输入单品数量 N，按 C总 = P单 × N × (1 + r) 逐步展开每一步取数；下方自动做 5 项反向验证，任何一步可手算比对。</span>
+    </div>
+    <div class="calc-body">
+      <div class="calc-form">
+        <label class="cf-field"><span>测算材料</span><select id="calcPick" aria-label="选择测算材料"></select></label>
+        <label class="cf-field"><span>单品数量 N（件）</span><input id="calcQty" type="number" min="1" max="1000000" step="1" value="1000" aria-label="单品数量"></label>
+        <div class="cf-presets" id="calcPresets">
+          <button data-q="100">100</button>
+          <button data-q="500">500</button>
+          <button data-q="1000" class="on">1,000</button>
+          <button data-q="5000">5,000</button>
+          <button data-q="10000">10,000</button>
+        </div>
+        <button class="cf-copy" id="calcCopy">复制测算过程</button>
+      </div>
+      <div class="calc-sum" id="calcSum"></div>
+      <div class="calc-steps" id="calcSteps"></div>
+      <div class="calc-verify" id="calcVerify"></div>
+      <div class="calc-note">验证口径：金额比较误差 ≤ 0.01 元、重量与碳排 ≤ 0.001 视为一致（显示值取 1e-6 精度）；验证只检查算术自洽，不改变单价来源与评分口径。数量 N 只影响成本、总重与总碳，不改变环保总分与排序逻辑。</div>
+    </div>
+  </section>
+
+  <div class="wiz" id="wiz">
+    <div class="wiz-head">
+      <h2>参与式评分 · 亲手选档算总分</h2>
+      <span class="hint">按 S1→S4 依次选择最贴近的档位，实时看到每一档得分与总分；也可载入库内材料，对照它的真实打分过程。</span>
+      <select id="wizLoad" aria-label="载入库内材料">
+        <option value="">载入库内材料（可选）…</option>
+      </select>
+      <button id="wizReset">清空重评</button>
+    </div>
+    <div class="wiz-body">
+      <div class="wiz-grid" id="wizGrid"></div>
+      <div class="wiz-result">
+        <div class="wz-scores" id="wzScores"></div>
+        <div class="wz-total" id="wzTotal">总分 <b>—</b>/ 100</div>
+        <span class="wz-verdict" id="wzVerdict" style="display:none"></span>
+        <div class="wz-recs" id="wzRecs"></div>
+      </div>
+      <div class="wz-note">档位分值取自评测标准中值（S1：28/20/9/2；S2、S3：23/15/6/0；S4：18/11/4/0）。结论分级：≥60 绿色优选 / 40~59 均衡可用 / &lt;40 需改善。选满四项后，下方表格可切换为<b>“匹配我的评分”</b>：按四维分差排序，达标者标绿、差 10 分内标黄，并提示哪一维低于你的标准——改选任一项，表格实时重排。载入材料时按其分值自动落档。</div>
+    </div>
+  </div>
+
+  <details class="std">
+    <summary>评估标准速查（来自《绿色包装方案智能体计算评分打分评测标准》）</summary>
+    <div class="std-body">
+      <div class="std-card">
+        <h4>四大核心公式</h4>
+        <p><span class="f">C总 = P单 × N × (1+r)</span></p>
+        <p><span class="f">W总 = (w单 × N) ÷ 1000</span></p>
+        <p><span class="f">CF单 = (w单 ÷ 1000) × EF</span></p>
+        <p><span class="f">CF单次 = CF单 ÷ k（循环类）</span></p>
+        <ul><li>N 默认 1000（后勤/电商类原表基准 5000），可在工具栏或测算台改为 1~1,000,000 件</li><li>损耗率 r=3%；EF 为材料碳排因子，取公开 LCA 典型值</li><li>验证：反算单价、分项相加、单件×数量、总重反算、总碳反算</li></ul>
+      </div>
+      <div class="std-card">
+        <h4>绿色回收四维评分（100 分）</h4>
+        <ul>
+          <li><b>S1 基础可回收</b>（30）：25–30 全覆盖 / 15–24 条件型 / 5–14 落地难 / 0–4 不可回收</li>
+          <li><b>S2 抗油污适配</b>（25）：20–25 洁净回收 / 11–19 可清洗 / 1–10 污染降级 / 0 报废</li>
+          <li><b>S3 回收/降解难易</b>（25）：20–25 成熟或自然降解 / 11–19 工业条件 / 1–10 高能耗 / 0 长效负担</li>
+          <li><b>S4 再生价值</b>（20）：15–20 高值再生 / 8–14 单次再生 / 1–7 性价比低 / 0 不可再生</li>
+        </ul>
+        <p style="margin-top:6px"><span class="tag">同分：总重低者先</span><span class="tag">仍同：成本低者先</span></p>
+      </div>
+      <div class="std-card">
+        <h4>三种排序目标规则</h4>
+        <ul>
+          <li><b>预算优先</b>：按 N 件成本升序 → 成本接近时绿色分高者先</li>
+          <li><b>绿色优先</b>：环保总分降序 → 得分接近时更轻、更省者先</li>
+          <li><b>低碳优先</b>：单件碳足迹升序（无碳数据者靠后）→ 再比成本</li>
+        </ul>
+      </div>
+      <div class="std-card">
+        <h4>合规红线（五类通用）</h4>
+        <ul>
+          <li>食品接触：GB 4806.7 / .8 / .9 检测报告，无报告不参评</li>
+          <li>快递包装：GB 43352-2023（2024-06-01 起强制）</li>
+          <li>礼盒过度包装：GB 23350-2021（层数 ≤3/4、空隙率、成本比）</li>
+          <li>可降解宣称：须 GB/T 19277.1 / GB/T 20197 报告支撑</li>
+          <li>碳足迹披露：按 GB/T 24067 / ISO 14067 复核</li>
+        </ul>
+      </div>
+    </div>
+  </details>
+
+  <div class="panel" id="panel">
+    <button class="close" id="panelClose" aria-label="关闭">×</button>
+    <div id="panelBody"></div>
+  </div>
+
+  <div class="board">
+    <div class="board-head">
+      <h2 id="boardTitle">全部材料 · 预算优先</h2>
+      <span id="boardMeta">点击任意一行查看单项详情；评分口径 S1+S2+S3+S4=100</span>
+    </div>
+    <div class="scroll">
+      <table class="rank" aria-label="包装材料排序表">
+        <thead>
+          <tr>
+            <th>排名</th>
+            <th>材料名称</th>
+            <th>类别</th>
+            <th class="num">单价<br>（元/件）</th>
+            <th class="num">成本<br>（元，含 3% 损耗 · N=<span id="thQty">1,000</span>）</th>
+            <th class="cf">单件碳足迹<br>（kgCO₂e）</th>
+            <th class="num">环保总分</th>
+            <th>回收 / 降解</th>
+            <th>使用建议 / 亮点</th>
+          </tr>
+        </thead>
+        <tbody id="rankBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="score-note" id="scoreNote"></div>
+
+  <footer>
+    <b>数据来源（六份知识库）：</b>《中小商家环保包装选型对比表（修订版）》《电商与品牌方快递及礼盒包装选型表》《学生竞赛包装材料选型评估表（修订版）》《后勤采购环保包装选型对比与备选方案表》《新产品开发包装材料选型评估表（修订版）》+《绿色包装方案智能体计算评分打分评测标准.docx》。<br>
+    <b>口径说明：</b>单价为 1688/义乌购批量档快照（2026-11/12，标注检索日期），以询价为准；成本随单品数量 N 实时计算（C总 = P单 × N × 1.03，N 只改变总额与总重/总碳，不改变单价与评分）；碳排因子为公开 LCA 数据库典型值中位（筛查级）；环保总分仅对知识库 6 类材料给分。<br>
+    <b>数据边界：</b>库外材料一律告知“暂无该材料数据”，不自行估算；本工具用于选型辅助与教学测算参考，正式披露请以第三方检测与 EPD 报告为准。
+  </footer>
+</div>
+
+<script>
+const DATA = [{"name":"BOPP 透明胶带","spec":"单封用量约1/40卷","mat":"BOPP膜+压敏胶","cats":["封缄辅料"],"src":["电商品牌"],"p":0.04,"w":5.5,"ef":null,"cf":null,"cost":41.2,"score":null,"kb":null,"est":[6,10,6,4],"estS":26,"estWhy":"BOPP 胶带，污染纸箱回收","fit":"成本最低粘性最强；按用量算几乎免费，环保短板所在","recy":"高：胶带污染纸箱回收，需人工撕除"},{"name":"EPP 保温箱（10L）","spec":"10L 可循环","mat":"发泡聚丙烯","cats":["生鲜冷链"],"src":["新品开发"],"p":3.2,"w":180.0,"ef":3.2,"cf":0.576,"cost":3296.0,"score":null,"kb":null,"est":[24,12,19,15],"estS":70,"estWhy":"EPP 发泡，可重复使用 50 次+，报废可回收","fit":"循环冷链首选：单次摊销成本低于 EPS","recy":"可重复使用 50+ 次；废弃可回收"},{"name":"EPS 泡沫保温箱","spec":"5L","mat":"发泡聚苯乙烯(EPS)","cats":["团体配餐与冷链"],"src":["后勤采购"],"p":1.8,"w":80.0,"ef":null,"cf":null,"cost":1854.0,"score":null,"kb":null,"est":[6,12,6,3],"estS":27,"estWhy":"EPS 发泡，体积大、回收体系缺失","fit":"制定退出时间表，换铝箔覆膜纸箱+冰袋","recy":"高：体积大运输贵，多数地区无回收体系"},{"name":"EVOH 高阻隔共挤袋","spec":"200g 装 平口袋","mat":"PE/EVOH 七层共挤","cats":["食品预制菜"],"src":["新品开发"],"p":0.55,"w":7.0,"ef":2.4,"cf":0.0168,"cost":566.5,"score":null,"kb":null,"est":[16,13,14,10],"estS":53,"estWhy":"单一材质共挤（可剥离设计），回收较顺","fit":"减铝替代方案：OTR<2cm³，较铝箔袋减碳约30%","recy":"单一材质易回收（可剥离设计）"},{"name":"HDPE 乳品瓶","spec":"500ml","mat":"HDPE(2号)","cats":["饮品乳品"],"src":["新品开发"],"p":0.85,"w":30.0,"ef":1.9,"cf":0.057,"cost":875.5,"score":null,"kb":null,"est":[20,13,16,18],"estS":67,"estWhy":"单一饮料瓶（PET/HDPE），回收链最成熟","fit":"乳品/日化瓶；阻氧一般，长保质需共挤阻隔层","recy":"可回收，遮光性好"},{"name":"PA/PE 真空袋","spec":"500g 装","mat":"PA/PE 复合","cats":["卤味熟食店"],"src":["中小商家"],"p":0.22,"w":8.0,"ef":2.6,"cf":0.0208,"cost":226.6,"score":null,"kb":null,"est":[8,12,8,6],"estS":34,"estWhy":"多层复合，层间难分离","fit":"配真空机使用；外发订单锁鲜必备","recy":"复合难分离"},{"name":"PBAT 快递袋","spec":"25×35cm","mat":"PBAT+PLA+淀粉","cats":["生物基可降解"],"src":["学生竞赛"],"p":0.32,"w":6.0,"ef":2.2,"cf":0.0132,"cost":329.6,"score":null,"kb":null,"est":[2,5,12,3],"estS":22,"estWhy":"全生物降解类，缺回收链、依赖工业堆肥","fit":"可降解袋基线；碳排略高于 PE，需堆肥配套才有意义","recy":"工业堆肥约180天"},{"name":"PE 保鲜平口袋","spec":"20×30cm","mat":"PE 聚乙烯","cats":["团体配餐与冷链"],"src":["后勤采购"],"p":0.08,"w":2.5,"ef":null,"cf":null,"cost":82.4,"score":null,"kb":null,"est":[10,15,12,10],"estS":47,"estWhy":"单一塑料软膜/袋，回收受收集率制约","fit":"称重袋成本最低；政策城市需换可降解袋","recy":"中：干净袋可回收"},{"name":"PE 保鲜袋","spec":"20×30cm","mat":"PE 聚乙烯","cats":["生鲜果蔬店"],"src":["中小商家"],"p":0.08,"w":2.5,"ef":1.9,"cf":0.0047,"cost":82.4,"score":null,"kb":null,"est":[10,15,12,10],"estS":47,"estWhy":"单一塑料软膜/袋，回收受收集率制约","fit":"称重刚需；限塑城市换可降解袋","recy":"可回收，不可降解"},{"name":"PE 快递袋","spec":"25×35cm","mat":"PE 聚乙烯","cats":["文创礼品店","快递袋与缓冲类"],"src":["中小商家","电商品牌"],"p":0.16,"w":4.0,"ef":1.9,"cf":0.0076,"cost":164.8,"score":47,"kb":[10,15,12,10],"est":null,"estS":null,"estWhy":"","fit":"小件发货兜底；限塑城市核对目录","recy":"可回收，不可降解"},{"name":"PE 淋膜纸杯","spec":"400ml 热饮","mat":"纸+PE 淋膜","cats":["饮品店","连锁门店通用包材"],"src":["中小商家","后勤采购"],"p":0.22,"w":8.0,"ef":1.3,"cf":0.0104,"cost":226.6,"score":null,"kb":null,"est":[14,14,11,7],"estS":46,"estWhy":"纸基+膜复合，回收需分离","fit":"热饮标配；想升级换 PLA 淋膜杯（成本+90%）","recy":"纸塑复合，分离难"},{"name":"PE 软管（100ml）","spec":"100ml 圆管","mat":"PE 管身 + PP 盖","cats":["日化个护"],"src":["新品开发"],"p":0.45,"w":12.0,"ef":1.9,"cf":0.0228,"cost":463.5,"score":null,"kb":null,"est":[18,12,15,16],"estS":61,"estWhy":"单一硬质塑料（PP/PET），可碱洗回收","fit":"洗面奶/护手霜通用；片材挤出管成本最低","recy":"单一 PE 可回收，泵头需拆"},{"name":"PET 果切/净菜盒","spec":"750ml 带盖","mat":"PET(1号塑料)","cats":["团体配餐与冷链"],"src":["后勤采购"],"p":0.48,"w":22.0,"ef":null,"cf":null,"cost":494.4,"score":null,"kb":null,"est":[18,12,15,16],"estS":61,"estWhy":"单一硬质塑料（PP/PET），可碱洗回收","fit":"净菜/果切标准款；塑料类中回收率最高","recy":"中：PET 回收链最成熟"},{"name":"PET 果切盒","spec":"750ml 带盖","mat":"PET(1号)","cats":["生鲜果蔬店"],"src":["中小商家"],"p":0.48,"w":22.0,"ef":2.4,"cf":0.0528,"cost":494.4,"score":null,"kb":null,"est":[18,12,15,16],"estS":61,"estWhy":"单一硬质塑料（PP/PET），可碱洗回收","fit":"果切店门面担当；透明度本身就是卖点","recy":"可回收，回收链最成熟"},{"name":"PET 透明熟食盒","spec":"750ml 带盖","mat":"PET(1号)","cats":["卤味熟食店"],"src":["中小商家"],"p":0.45,"w":25.0,"ef":2.4,"cf":0.06,"cost":463.5,"score":null,"kb":null,"est":[18,12,15,16],"estS":61,"estWhy":"单一硬质塑料（PP/PET），可碱洗回收","fit":"凉菜展示加分；热食勿用（耐温 70℃）","recy":"可回收"},{"name":"PET 透明蛋糕盒","spec":"8 寸","mat":"PET(1号)","cats":["烘焙甜品店"],"src":["中小商家"],"p":1.8,"w":55.0,"ef":2.4,"cf":0.132,"cost":1854.0,"score":null,"kb":null,"est":[18,12,15,16],"estS":61,"estWhy":"单一硬质塑料（PP/PET），可碱洗回收","fit":"蛋糕订单驱动，按 50 只/次补货，避免堆积","recy":"可回收，不可降解"},{"name":"PET 饮料瓶（500ml）","spec":"500ml 轻量瓶坯","mat":"PET(1号) + HDPE盖","cats":["饮品乳品"],"src":["新品开发"],"p":0.32,"w":22.0,"ef":2.4,"cf":0.0528,"cost":329.6,"score":null,"kb":null,"est":[20,13,16,18],"estS":67,"estWhy":"单一饮料瓶（PET/HDPE），回收链最成熟","fit":"饮料基准；轻量瓶 18~22g，rPET 掺比可达 30%+","recy":"回收链最成熟，可掺 rPET"},{"name":"PETG 透明瓶（200ml）","spec":"200ml","mat":"PETG + PP 泵/盖","cats":["日化个护"],"src":["新品开发"],"p":1.6,"w":28.0,"ef":2.6,"cf":0.0728,"cost":1648.0,"score":null,"kb":null,"est":[14,12,10,8],"estS":44,"estWhy":"PETG，回收体系弱于 PET","fit":"透明高端个护（精华水/身体乳）；耐化学性好","recy":"PETG 回收体系弱于 PET"},{"name":"PLA 可降解餐盒","spec":"750ml 带盖","mat":"PLA 聚乳酸(玉米发酵基)","cats":["食堂打包与外送"],"src":["后勤采购"],"p":0.85,"w":25.0,"ef":null,"cf":null,"cost":875.5,"score":22,"kb":[2,5,12,3],"est":null,"estS":null,"estWhy":"","fit":"盛热汤热菜有软化风险且成本最高，热食场景慎用","recy":"高：不可回收，仅限工业堆肥"},{"name":"PLA 吸管","spec":"10×210mm","mat":"PLA 聚乳酸","cats":["连锁门店通用包材"],"src":["后勤采购"],"p":0.06,"w":1.0,"ef":null,"cf":null,"cost":61.8,"score":null,"kb":null,"est":[2,5,12,3],"estS":22,"estWhy":"全生物降解类，缺回收链、依赖工业堆肥","fit":"体验敏感门店选它；成本约为纸吸管 1.5 倍","recy":"高：不可回收"},{"name":"PLA 基保鲜膜","spec":"30×20cm","mat":"PLA 改性","cats":["智能功能包装"],"src":["学生竞赛"],"p":0.25,"w":5.0,"ef":1.8,"cf":0.009,"cost":257.5,"score":null,"kb":null,"est":[2,5,12,3],"estS":22,"estWhy":"全生物降解类，缺回收链、依赖工业堆肥","fit":"全降解保鲜膜；透湿率与强度需实测对比 PE 基线","recy":"工业堆肥"},{"name":"PLA 淋膜纸杯","spec":"400ml 热饮","mat":"纸+PLA 淋膜","cats":["饮品店","生物基可降解","连锁门店通用包材"],"src":["中小商家","学生竞赛","后勤采购"],"p":0.42,"w":9.0,"ef":1.3,"cf":0.0117,"cost":432.6,"score":null,"kb":null,"est":[14,14,11,7],"estS":46,"estWhy":"纸基+膜复合，回收需分离","fit":"先试 200 只：确认耐温（≤55℃）与供应稳定","recy":"PLA 膜可堆肥"},{"name":"PLA 餐盒","spec":"750ml 带盖","mat":"PLA 聚乳酸","cats":["快餐小吃店","生物基可降解"],"src":["中小商家","学生竞赛"],"p":0.85,"w":25.0,"ef":1.8,"cf":0.045,"cost":875.5,"score":22,"kb":[2,5,12,3],"est":null,"estS":null,"estWhy":"","fit":"耐温仅 60℃，热汤热菜慎用；先做小批试","recy":"工业堆肥 90~180 天"},{"name":"PLA/PBAT 可降解生鲜袋","spec":"30×40cm","mat":"PLA+PBAT","cats":["团体配餐与冷链"],"src":["后勤采购"],"p":0.32,"w":5.5,"ef":null,"cf":null,"cost":329.6,"score":null,"kb":null,"est":[2,5,12,3],"estS":22,"estWhy":"全生物降解类，缺回收链、依赖工业堆肥","fit":"政策合规方案；成本约为 PE 袋 4 倍，限塑城市核算","recy":"高：不可回收，需堆肥处理"},{"name":"PP 中空板循环箱","spec":"5L 折叠","mat":"PP 中空板","cats":["循环包装"],"src":["学生竞赛"],"p":12.0,"w":350.0,"ef":1.9,"cf":0.665,"cost":12360.0,"score":null,"kb":null,"est":[25,12,20,16],"estS":73,"estWhy":"可循环重复使用类（押金/周转，多轮摊薄）","fit":"单次成本≈0.25元、单次碳≈0.013kg，比一次性纸箱低约85%","recy":"可循环 50 次+，报废可回收"},{"name":"PP 冷饮杯","spec":"500ml 杯身","mat":"PP 聚丙烯","cats":["饮品店"],"src":["中小商家"],"p":0.22,"w":14.0,"ef":1.9,"cf":0.0266,"cost":226.6,"score":null,"kb":null,"est":[18,12,15,16],"estS":61,"estWhy":"单一硬质塑料（PP/PET），可碱洗回收","fit":"夏季冰饮主力；与 PLA 杯二选一做升级测试","recy":"可回收，不可降解"},{"name":"PP 分格配餐盒","spec":"1250ml 四格","mat":"PP 聚丙烯","cats":["团体配餐与冷链"],"src":["后勤采购"],"p":0.68,"w":38.0,"ef":null,"cf":null,"cost":700.4,"score":null,"kb":null,"est":[18,12,15,16],"estS":61,"estWhy":"单一硬质塑料（PP/PET），可碱洗回收","fit":"团餐配送基准款；热灌装与堆码稳定性最好","recy":"中：清洗后回收"},{"name":"PP 卡扣汤碗","spec":"1000ml 带盖","mat":"PP 聚丙烯","cats":["快餐小吃店"],"src":["中小商家"],"p":0.55,"w":28.0,"ef":1.9,"cf":0.0532,"cost":566.5,"score":null,"kb":null,"est":[18,12,15,16],"estS":61,"estWhy":"单一硬质塑料（PP/PET），可碱洗回收","fit":"汤类必备；先做 95℃ 热汤防漏测试再批量","recy":"可回收"},{"name":"PP 卡扣防漏餐盒","spec":"1000ml 多格","mat":"PP 聚丙烯","cats":["食堂打包与外送"],"src":["后勤采购"],"p":0.55,"w":28.0,"ef":null,"cf":null,"cost":566.5,"score":null,"kb":null,"est":[18,12,15,16],"estS":61,"estWhy":"单一硬质塑料（PP/PET），可碱洗回收","fit":"汤面/分餐刚需，防漏投诉率最低","recy":"中：清洗后回收"},{"name":"PP 塑料冷饮杯","spec":"500ml 杯身","mat":"PP 聚丙烯","cats":["连锁门店通用包材"],"src":["后勤采购"],"p":0.22,"w":14.0,"ef":null,"cf":null,"cost":226.6,"score":null,"kb":null,"est":[18,12,15,16],"estS":61,"estWhy":"单一硬质塑料（PP/PET），可碱洗回收","fit":"冰饮低成本之选；禁塑城市提前核实","recy":"中：洗净可回收"},{"name":"PP 塑料餐盒","spec":"750ml 单格带盖","mat":"PP 聚丙烯(5号)","cats":["快餐小吃店","食堂打包与外送"],"src":["中小商家","后勤采购"],"p":0.36,"w":21.0,"ef":1.9,"cf":0.0399,"cost":370.8,"score":61,"kb":[18,12,15,16],"est":null,"estS":null,"estWhy":"","fit":"外卖单量最大耗材；比价 3 家后锁季度价","recy":"可回收(碱洗)，不可降解"},{"name":"PP 塑料餐盒（微波）","spec":"750ml 单格带盖","mat":"PP 聚丙烯(5号)","cats":["食品预制菜"],"src":["新品开发"],"p":0.36,"w":21.0,"ef":1.9,"cf":0.0399,"cost":370.8,"score":61,"kb":[18,12,15,16],"est":null,"estS":null,"estWhy":"","fit":"微波即食基准方案；注塑减薄是降本降碳第一杠杆","recy":"可回收(碱洗)，不可降解"},{"name":"PP 气调托盘+膜","spec":"500g 装 托盘","mat":"PP 托盘 + 高阻隔膜","cats":["生鲜冷链"],"src":["新品开发"],"p":0.45,"w":20.0,"ef":1.9,"cf":0.038,"cost":463.5,"score":null,"kb":null,"est":[10,15,12,10],"estS":47,"estWhy":"单一塑料软膜/袋，回收受收集率制约","fit":"冷鲜肉/净菜标配；气调锁鲜 5~7 天","recy":"PP 可回收，膜需分离"},{"name":"PP 气调盒","spec":"1000ml 带盖","mat":"PP 聚丙烯","cats":["生鲜果蔬店"],"src":["中小商家"],"p":0.85,"w":35.0,"ef":1.9,"cf":0.0665,"cost":875.5,"score":null,"kb":null,"est":[18,12,15,16],"estS":61,"estWhy":"单一硬质塑料（PP/PET），可碱洗回收","fit":"鲜肉/净菜专用；锁鲜提升复购率","recy":"可回收"},{"name":"PP 熟食盒","spec":"1000ml 带扣盖","mat":"PP 聚丙烯","cats":["卤味熟食店"],"src":["中小商家"],"p":0.55,"w":30.0,"ef":1.9,"cf":0.057,"cost":566.5,"score":null,"kb":null,"est":[18,12,15,16],"estS":61,"estWhy":"单一硬质塑料（PP/PET），可碱洗回收","fit":"选带扣防漏款；汤汁多的卤味先试装","recy":"可回收"},{"name":"PP 直饮杯盖","spec":"90/98mm 口径","mat":"PP 聚丙烯","cats":["饮品店"],"src":["中小商家"],"p":0.1,"w":4.5,"ef":1.9,"cf":0.0085,"cost":103.0,"score":null,"kb":null,"est":[18,12,15,16],"estS":61,"estWhy":"单一硬质塑料（PP/PET），可碱洗回收","fit":"与杯身同批采购，避免口径不匹配退货","recy":"可回收"},{"name":"PP 酱料盒","spec":"50ml 带盖","mat":"PP 聚丙烯","cats":["快餐小吃店"],"src":["中小商家"],"p":0.03,"w":3.0,"ef":1.9,"cf":0.0057,"cost":30.9,"score":null,"kb":null,"est":[18,12,15,16],"estS":61,"estWhy":"单一硬质塑料（PP/PET），可碱洗回收","fit":"单价几乎可忽略；注意盖子密封性防漏","recy":"可回收"},{"name":"PP 酸奶杯（150g）","spec":"150g 杯+铝箔封口","mat":"PP + 铝箔封口膜","cats":["饮品乳品"],"src":["新品开发"],"p":0.18,"w":8.0,"ef":1.9,"cf":0.0152,"cost":185.4,"score":null,"kb":null,"est":[18,12,15,16],"estS":61,"estWhy":"单一硬质塑料（PP/PET），可碱洗回收","fit":"乳品杯装标配；铝箔封口阻氧避光，开盖体验成熟","recy":"杯体可回收，封口膜需分离"},{"name":"一纸成型折叠盒","spec":"无胶插接 一体成型","mat":"瓦楞/白卡","cats":["以纸代塑"],"src":["学生竞赛"],"p":0.65,"w":45.0,"ef":0.9,"cf":0.0405,"cost":669.5,"score":null,"kb":null,"est":[27,13,22,10],"estS":72,"estWhy":"纯纸/瓦楞/牛皮纸，回收体系最成熟","fit":"零胶水零钉，结构设计类竞赛的经典命题（省一道工序）","recy":"纸基可回收"},{"name":"三层瓦楞快递箱","spec":"3号 260×180×90mm","mat":"瓦楞纸(再生浆为主)","cats":["快递纸箱类","园区物流与行政寄递"],"src":["电商品牌","后勤采购"],"p":0.55,"w":95.0,"ef":null,"cf":null,"cost":566.5,"score":null,"kb":null,"est":[27,13,22,10],"estS":72,"estWhy":"纯纸/瓦楞/牛皮纸，回收体系最成熟","fit":"电商发货基准款；轻抛货与小件首选","recy":"低：纸箱回收体系最成熟"},{"name":"三层瓦楞纸箱","spec":"3号 260×180×90","mat":"瓦楞纸","cats":["以纸代塑","电商直发"],"src":["学生竞赛","新品开发"],"p":0.55,"w":95.0,"ef":0.9,"cf":0.0855,"cost":566.5,"score":null,"kb":null,"est":[27,13,22,10],"estS":72,"estWhy":"纯纸/瓦楞/牛皮纸，回收体系最成熟","fit":"对照组基线：所有纸基创新方案的减碳参照","recy":"回收体系最成熟"},{"name":"五层加厚瓦楞箱","spec":"5号 290×170×190mm","mat":"五层瓦楞纸","cats":["快递纸箱类"],"src":["电商品牌"],"p":0.95,"w":160.0,"ef":null,"cf":null,"cost":978.5,"score":null,"kb":null,"est":[27,13,22,10],"estS":72,"estWhy":"纯纸/瓦楞/牛皮纸，回收体系最成熟","fit":"易碎品/大件专用，堆码抗压最强，破损率最低","recy":"低"},{"name":"亚克力罐（50ml）","spec":"50ml 膏霜罐","mat":"PMMA + PP 内盖","cats":["美妆礼盒"],"src":["新品开发"],"p":3.5,"w":45.0,"ef":5.5,"cf":0.2475,"cost":3605.0,"score":null,"kb":null,"est":[10,12,6,3],"estS":31,"estWhy":"PMMA，碳因子高、回收缺失","fit":"高端膏霜；重材质慎推环保概念，可做替换芯设计","recy":"PMMA 碳因子最高，回收体系缺失"},{"name":"保鲜膜(卷)","spec":"30cm×300m","mat":"PE 聚乙烯","cats":["生鲜果蔬店"],"src":["中小商家"],"p":0.05,"w":5.0,"ef":1.9,"cf":0.0095,"cost":51.5,"score":null,"kb":null,"est":[10,15,12,10],"estS":47,"estWhy":"单一塑料软膜/袋，回收受收集率制约","fit":"按卷采购；夏季用量翻倍，提前备货","recy":"可回收，不可降解"},{"name":"全纸免撕胶带","spec":"60mm 牛皮纸基","mat":"牛皮纸+淀粉胶","cats":["封缄辅料"],"src":["电商品牌"],"p":0.09,"w":6.0,"ef":null,"cf":null,"cost":92.7,"score":null,"kb":null,"est":[22,12,18,8],"estS":60,"estWhy":"全纸胶带，随纸箱整体回收","fit":"与回收纸箱配套出售环保组合；粘性略弱，封箱测试后再切换","recy":"低：随纸箱整体回收"},{"name":"全降解快递袋","spec":"25×35cm","mat":"PBAT+PLA+淀粉","cats":["文创礼品店","快递袋与缓冲类","园区物流与行政寄递"],"src":["中小商家","电商品牌","后勤采购"],"p":0.32,"w":6.0,"ef":2.2,"cf":0.0132,"cost":329.6,"score":22,"kb":[2,5,12,3],"est":null,"estS":null,"estWhy":"","fit":"环保宣传款；详情页须附降解检测报告","recy":"工业堆肥 180 天"},{"name":"共挤气泡袋","spec":"20×30cm","mat":"PE共挤膜+气泡","cats":["文创礼品店","电商直发"],"src":["中小商家","新品开发"],"p":0.35,"w":7.0,"ef":1.9,"cf":0.0133,"cost":360.5,"score":null,"kb":null,"est":[12,13,11,8],"estS":44,"estWhy":"共挤膜+气泡，PE 类可回收但体积大","fit":"易碎文创；与纸质信封二选一","recy":"PE 可回收"},{"name":"共挤膜气泡快递袋","spec":"20×30cm","mat":"PE共挤膜+气泡","cats":["快递袋与缓冲类"],"src":["电商品牌"],"p":0.35,"w":7.0,"ef":null,"cf":null,"cost":360.5,"score":null,"kb":null,"est":[12,13,11,8],"estS":44,"estWhy":"共挤膜+气泡，PE 类可回收但体积大","fit":"数码小件/图书；缓冲+防水一体，替代“纸箱+气泡膜”组合","recy":"中：PE类可回收"},{"name":"减薄 PE 快递袋","spec":"25×35cm 减薄30%","mat":"PE 聚乙烯","cats":["减量电商直发"],"src":["学生竞赛"],"p":0.14,"w":3.2,"ef":1.9,"cf":0.0061,"cost":144.2,"score":47,"kb":[10,15,12,10],"est":null,"estS":null,"estWhy":"","fit":"减薄 30%：单件碳从 0.0076 降至 0.0061kg，成本同步下降","recy":"可回收，不可降解"},{"name":"可循环周转箱","spec":"400×300mm","mat":"HDPE","cats":["循环包装"],"src":["学生竞赛"],"p":15.0,"w":420.0,"ef":1.9,"cf":0.798,"cost":15450.0,"score":null,"kb":null,"est":[25,12,20,16],"estS":73,"estWhy":"可循环重复使用类（押金/周转，多轮摊薄）","fit":"园区/物流场景；循环次数由押金机制保障，适合商业模式论证","recy":"可循环 80 次+"},{"name":"吸水垫","spec":"10×15cm","mat":"无纺布+PE+SAP","cats":["生鲜果蔬店","生鲜冷链"],"src":["中小商家","新品开发"],"p":0.06,"w":6.0,"ef":1.5,"cf":0.009,"cost":61.8,"score":null,"kb":null,"est":[8,12,8,6],"estS":34,"estWhy":"多层复合，层间难分离","fit":"随托盘配套采购；单价可忽略","recy":"复合材料，基本不可回收"},{"name":"咖啡渣复合杯","spec":"350ml","mat":"咖啡渣+PP复合","cats":["农林废弃物"],"src":["学生竞赛"],"p":1.8,"w":30.0,"ef":1.6,"cf":0.048,"cost":1854.0,"score":null,"kb":null,"est":[4,7,11,5],"estS":27,"estWhy":"生物质+塑料复合，仍按塑料类处理","fit":"校园咖啡渣就地回收→杯子的闭环故事，适合路演","recy":"部分可降解，需工业堆肥"},{"name":"循环杯（押金制）","spec":"500ml","mat":"PP","cats":["循环包装"],"src":["学生竞赛"],"p":6.0,"w":120.0,"ef":1.9,"cf":0.228,"cost":6180.0,"score":null,"kb":null,"est":[25,12,20,16],"estS":73,"estWhy":"可循环重复使用类（押金/周转，多轮摊薄）","fit":"茶饮店循环杯试点；单次碳 0.002kg，营销与减排双收益","recy":"可循环 100 次+"},{"name":"循环餐盒（押金制）","spec":"1000ml 带密封圈","mat":"PP+硅胶密封圈","cats":["循环包装"],"src":["学生竞赛"],"p":8.0,"w":160.0,"ef":1.9,"cf":0.304,"cost":8240.0,"score":null,"kb":null,"est":[25,12,20,16],"estS":73,"estWhy":"可循环重复使用类（押金/周转，多轮摊薄）","fit":"校园外卖循环系统核心件：单次碳 0.003kg，为一次性餐盒的 7.6%","recy":"可循环 100 次+"},{"name":"手提纸袋(带绳)","spec":"中号 26×33×10cm","mat":"牛皮纸+纸绳提手","cats":["礼盒与手提"],"src":["电商品牌"],"p":0.3,"w":22.0,"ef":null,"cf":null,"cost":309.0,"score":null,"kb":null,"est":[27,13,22,10],"estS":72,"estWhy":"纯纸/瓦楞/牛皮纸，回收体系最成熟","fit":"礼盒标配；印 logo 是移动广告位，注意印刷面不接触食品","recy":"低：干燥可直接回收"},{"name":"抗菌保鲜膜","spec":"30×20cm","mat":"PE+纳米银/壳聚糖","cats":["智能功能包装"],"src":["学生竞赛"],"p":0.18,"w":5.0,"ef":1.9,"cf":0.0095,"cost":185.4,"score":null,"kb":null,"est":[10,15,12,10],"estS":47,"estWhy":"单一塑料软膜/袋，回收受收集率制约","fit":"抑菌率数据（如大肠杆菌>99%）是答辩硬指标，须第三方检测","recy":"含抗菌剂，回收需评估"},{"name":"拉链免胶带纸箱","spec":"3号 撕拉式一撕即开","mat":"瓦楞纸+内置双面胶条","cats":["快递纸箱类","减量电商直发","电商直发"],"src":["电商品牌","学生竞赛","新品开发"],"p":0.85,"w":105.0,"ef":0.9,"cf":0.0945,"cost":875.5,"score":null,"kb":null,"est":[27,13,22,10],"estS":72,"estWhy":"纯纸/瓦楞/牛皮纸，回收体系最成熟","fit":"品牌开箱体验款；省胶带+包装工时，直播演示效果好","recy":"低"},{"name":"文件封纸袋","spec":"大号 A4","mat":"牛皮纸+PE淋膜","cats":["快递纸箱类"],"src":["电商品牌"],"p":0.35,"w":30.0,"ef":null,"cf":null,"cost":360.5,"score":null,"kb":null,"est":[14,14,11,7],"estS":46,"estWhy":"纸基+膜复合，回收需分离","fit":"标品轻件/资料类；不防高湿，贵重件别用","recy":"中：淋膜影响纸回收"},{"name":"无胶带一体折叠箱","spec":"3号 一体成型","mat":"瓦楞纸","cats":["减量电商直发"],"src":["学生竞赛"],"p":0.9,"w":110.0,"ef":0.9,"cf":0.099,"cost":927.0,"score":null,"kb":null,"est":[27,13,22,10],"estS":72,"estWhy":"纯纸/瓦楞/牛皮纸，回收体系最成熟","fit":"零辅料封装，单人 8 秒成型——效率数据是竞赛加分项","recy":"纸基可回收"},{"name":"普通 PE 快递袋","spec":"25×35cm","mat":"PE 聚乙烯","cats":["园区物流与行政寄递"],"src":["后勤采购"],"p":0.16,"w":4.0,"ef":null,"cf":null,"cost":164.8,"score":47,"kb":[10,15,12,10],"est":null,"estS":null,"estWhy":"","fit":"行政寄递低值场景预算兜底","recy":"中：干净可回收，油污后不可"},{"name":"棉麻绳/丝带","spec":"单件绕扎","mat":"棉/麻纤维","cats":["礼盒与手提"],"src":["电商品牌"],"p":0.05,"w":1.0,"ef":null,"cf":null,"cost":51.5,"score":null,"kb":null,"est":[14,12,14,8],"estS":48,"estWhy":"纺织类辅料，按织物回收处理","fit":"礼盒装饰；成本极低氛围佳，替代塑料拉菲草","recy":"低"},{"name":"气泡膜(片)","spec":"30×20cm","mat":"PE 聚乙烯","cats":["快递袋与缓冲类"],"src":["电商品牌"],"p":0.15,"w":5.0,"ef":null,"cf":null,"cost":154.5,"score":null,"kb":null,"est":[10,15,12,10],"estS":47,"estWhy":"单一塑料软膜/袋，回收受收集率制约","fit":"万用缓冲垫；可被蜂窝纸整卷替换(更便宜+可回收)","recy":"中：可回收，实际回收率低"},{"name":"气调托盘+高阻隔膜","spec":"500g 装","mat":"PP托盘+EVOH膜","cats":["智能功能包装"],"src":["学生竞赛"],"p":0.45,"w":20.0,"ef":2.0,"cf":0.04,"cost":463.5,"score":null,"kb":null,"est":[8,12,8,6],"estS":34,"estWhy":"多层复合，层间难分离","fit":"锁鲜 5~7 天，生鲜损耗降低可折算经济收益","recy":"PP可回收，膜需分离"},{"name":"泵头（PP+金属弹簧）","spec":"24/410 标准口径","mat":"PP + 不锈钢弹簧","cats":["日化个护"],"src":["新品开发"],"p":0.22,"w":18.0,"ef":2.2,"cf":0.0396,"cost":226.6,"score":null,"kb":null,"est":[18,12,15,16],"estS":61,"estWhy":"单一硬质塑料（PP/PET），可碱洗回收","fit":"功能件；设计时优先“易拆弹簧”结构，回收友好","recy":"金属弹簧影响塑料回收，需可拆"},{"name":"淀粉基降解膜袋","spec":"30×40cm","mat":"淀粉+PBAT","cats":["生物基可降解"],"src":["学生竞赛"],"p":0.28,"w":6.0,"ef":1.9,"cf":0.0114,"cost":288.4,"score":null,"kb":null,"est":[2,5,12,3],"estS":22,"estWhy":"全生物降解类，缺回收链、依赖工业堆肥","fit":"低成本可降解替代；检测报告是准入前提","recy":"工业堆肥"},{"name":"灰板天地盖礼盒","spec":"20×15×8cm","mat":"灰板+铜版纸裱糊","cats":["文创礼品店","礼盒与手提"],"src":["中小商家","电商品牌"],"p":2.5,"w":120.0,"ef":1.2,"cf":0.144,"cost":2575.0,"score":null,"kb":null,"est":[10,12,9,7],"estS":38,"estWhy":"裱糊/复合纸盒，分离难","fit":"节日礼盒；上架前查 GB 23350 层数/空隙率","recy":"复合裱糊难回收"},{"name":"灰板精裱礼盒","spec":"20×15×8cm 天地盖","mat":"灰板+铜版纸裱糊","cats":["美妆礼盒"],"src":["新品开发"],"p":2.5,"w":120.0,"ef":1.2,"cf":0.144,"cost":2575.0,"score":null,"kb":null,"est":[10,12,9,7],"estS":38,"estWhy":"裱糊/复合纸盒，分离难","fit":"高端礼赠；层数/空隙率按 GB 23350 自查","recy":"复合裱糊难回收"},{"name":"牛皮气泡信封","spec":"12×18cm","mat":"牛皮纸+PE气泡","cats":["减量电商直发","园区物流与行政寄递"],"src":["学生竞赛","后勤采购"],"p":0.14,"w":6.0,"ef":1.5,"cf":0.009,"cost":144.2,"score":null,"kb":null,"est":[14,14,11,7],"estS":46,"estWhy":"纸基+膜复合，回收需分离","fit":"小件文创/票据；全环保版本可换蜂窝纸信封","recy":"纸塑复合，分离难"},{"name":"牛皮瓦楞礼盒(直发型)","spec":"礼品尺寸一体盒","mat":"瓦楞+牛皮面纸","cats":["礼盒与手提"],"src":["电商品牌"],"p":1.1,"w":85.0,"ef":null,"cf":null,"cost":1133.0,"score":null,"kb":null,"est":[27,13,22,10],"estS":72,"estWhy":"纯纸/瓦楞/牛皮纸，回收体系最成熟","fit":"电商直发首选结构：免一层快递箱，每单省 0.5~0.6 元","recy":"低：可回收/降解"},{"name":"牛皮纸丝填充","spec":"散装约20g/份","mat":"再生牛皮纸","cats":["快递袋与缓冲类"],"src":["电商品牌"],"p":0.08,"w":4.0,"ef":null,"cf":null,"cost":82.4,"score":null,"kb":null,"est":[27,13,22,10],"estS":72,"estWhy":"纯纸/瓦楞/牛皮纸，回收体系最成熟","fit":"礼盒开箱氛围款；缓冲一般，配合内衬使用","recy":"低"},{"name":"牛皮纸手提袋","spec":"中号 26×33×10cm","mat":"牛皮纸+纸绳","cats":["文创礼品店","连锁门店通用包材","美妆礼盒"],"src":["中小商家","后勤采购","新品开发"],"p":0.25,"w":22.0,"ef":1.2,"cf":0.0264,"cost":257.5,"score":null,"kb":null,"est":[27,13,22,10],"estS":72,"estWhy":"纯纸/瓦楞/牛皮纸，回收体系最成熟","fit":"礼品/伴手礼通用；印 logo 是移动广告","recy":"可回收"},{"name":"牛皮纸淋膜袋","spec":"中号(司康/曲奇)","mat":"牛皮纸+PLA 淋膜","cats":["烘焙甜品店"],"src":["中小商家"],"p":0.22,"w":12.0,"ef":1.3,"cf":0.0156,"cost":226.6,"score":null,"kb":null,"est":[14,14,11,7],"estS":46,"estWhy":"纸基+膜复合，回收需分离","fit":"曲奇/司康打包；比防油纸袋更防潮","recy":"PLA 膜可堆肥"},{"name":"牛皮纸淋膜餐盒","spec":"750ml 方盒","mat":"牛皮纸+PE淋膜","cats":["食堂打包与外送"],"src":["后勤采购"],"p":0.62,"w":30.0,"ef":null,"cf":null,"cost":638.6,"score":null,"kb":null,"est":[14,14,11,7],"estS":46,"estWhy":"纸基+膜复合，回收需分离","fit":"品牌宣传款；实际环保提升有限","recy":"高：纸塑复合分离难"},{"name":"玉米淀粉基餐盒","spec":"750ml 带盖","mat":"玉米淀粉+PP复合","cats":["食堂打包与外送"],"src":["后勤采购"],"p":0.45,"w":24.0,"ef":null,"cf":null,"cost":463.5,"score":null,"kb":null,"est":[4,7,11,5],"estS":27,"estWhy":"生物质+塑料复合，仍按塑料类处理","fit":"警惕“伪降解”宣传；无检测报告不入场","recy":"中：按塑料类处理"},{"name":"玻璃滴管瓶（15ml）","spec":"15ml 精油/精华瓶","mat":"玻璃 + 滴管胶头","cats":["美妆礼盒"],"src":["新品开发"],"p":0.45,"w":25.0,"ef":1.2,"cf":0.03,"cost":463.5,"score":null,"kb":null,"est":[28,15,20,15],"estS":78,"estWhy":"玻璃，可无限回收但重、易碎","fit":"精油/精华；运输破损率高，需气泡袋+隔档","recy":"玻璃可回收但重、易碎"},{"name":"珍珠棉 EPE(片)","spec":"20×30cm 厚2mm","mat":"发泡聚乙烯","cats":["快递袋与缓冲类"],"src":["电商品牌"],"p":0.12,"w":6.0,"ef":null,"cf":null,"cost":123.6,"score":null,"kb":null,"est":[8,12,9,5],"estS":34,"estWhy":"EPE 发泡，轻泡物存在回收缺口","fit":"易碎品高缓冲；体积运费高，逐步换纸浆模塑","recy":"中：轻泡物，回收体系缺口"},{"name":"瓦楞纸杯套","spec":"中杯","mat":"再生瓦楞纸","cats":["饮品店"],"src":["中小商家"],"p":0.08,"w":4.0,"ef":0.9,"cf":0.0036,"cost":82.4,"score":null,"kb":null,"est":[22,9,18,7],"estS":56,"estWhy":"食品接触纸制品，可降解但抗油弱","fit":"冬季备货；杯套是免费的品牌露出位","recy":"可回收/可降解"},{"name":"甘蔗浆分格配餐盒","spec":"1250ml 四格","mat":"甘蔗渣模塑","cats":["团体配餐与冷链"],"src":["后勤采购"],"p":1.25,"w":48.0,"ef":null,"cf":null,"cost":1287.5,"score":null,"kb":null,"est":[15,6,12,10],"estS":43,"estWhy":"纸浆模塑食品接触件，吸油后降值","fit":"预算允许时替换 PP；千件成本约+84%，按批次逐步切换","recy":"高：吸油难回收"},{"name":"甘蔗浆餐盒","spec":"750ml 单格带盖","mat":"甘蔗渣/竹浆模塑","cats":["快餐小吃店","农林废弃物","食堂打包与外送"],"src":["中小商家","学生竞赛","后勤采购"],"p":0.55,"w":32.0,"ef":0.5,"cf":0.016,"cost":566.5,"score":42,"kb":[15,5,12,10],"est":null,"estS":null,"estWhy":"","fit":"重油菜先试 50 套，确认渗油后再切换","recy":"60~90 天降解"},{"name":"白卡书型礼盒","spec":"23×16×5cm 书型翻盖","mat":"白卡+灰板","cats":["礼盒与手提"],"src":["电商品牌"],"p":3.2,"w":150.0,"ef":null,"cf":null,"cost":3296.0,"score":null,"kb":null,"est":[10,12,9,7],"estS":38,"estWhy":"裱糊/复合纸盒，分离难","fit":"高客单化妆品/数码；磁吸抽屉结构，开箱仪式感最强","recy":"高"},{"name":"白卡彩盒（烫金）","spec":"单支彩盒 烫金UV","mat":"白卡 350g + 烫金/UV","cats":["美妆礼盒"],"src":["新品开发"],"p":0.85,"w":25.0,"ef":1.2,"cf":0.03,"cost":875.5,"score":null,"kb":null,"est":[22,12,18,8],"estS":60,"estWhy":"纸基+烫金/UV，影响再生","fit":"美妆单品主盒；烫金面积≤20% 更利于回收","recy":"纸基可回收，烫金层影响再生"},{"name":"白卡纸外盒（日化）","spec":"单品外盒","mat":"白卡 350g + 水性油墨","cats":["日化个护"],"src":["新品开发"],"p":0.55,"w":18.0,"ef":1.2,"cf":0.0216,"cost":566.5,"score":null,"kb":null,"est":[27,13,22,10],"estS":72,"estWhy":"纯纸/瓦楞/牛皮纸，回收体系最成熟","fit":"日化外盒；FSC 纸+水性油墨，避免满版覆膜","recy":"纸基可回收，覆膜影响"},{"name":"真空袋（PA/PE）","spec":"500g 装","mat":"PA/PE 复合","cats":["生鲜冷链"],"src":["新品开发"],"p":0.22,"w":8.0,"ef":2.6,"cf":0.0208,"cost":226.6,"score":null,"kb":null,"est":[8,12,8,6],"estS":34,"estWhy":"多层复合，层间难分离","fit":"酱卤/预制菜真空；PA 层高阻氧，耐穿刺","recy":"复合难分离，回收差"},{"name":"秸秆纤维餐盒","spec":"750ml 单格带盖","mat":"麦秸秆纤维模塑","cats":["农林废弃物"],"src":["学生竞赛"],"p":0.65,"w":35.0,"ef":0.5,"cf":0.0175,"cost":669.5,"score":null,"kb":null,"est":[15,6,12,10],"estS":43,"estWhy":"纸浆模塑食品接触件，吸油后降值","fit":"与蔗渣同源思路，突出“秸秆禁烧+资源化”双收益","recy":"可堆肥"},{"name":"稻壳粉餐盒","spec":"750ml","mat":"稻壳粉+PP","cats":["农林废弃物"],"src":["学生竞赛"],"p":0.6,"w":34.0,"ef":1.7,"cf":0.0578,"cost":618.0,"score":null,"kb":null,"est":[4,7,11,5],"estS":27,"estWhy":"生物质+塑料复合，仍按塑料类处理","fit":"稻壳填充降本路线；注意“可降解”宣传须有检测报告","recy":"含塑料成分，按塑料类处理"},{"name":"竹木礼盒","spec":"高档实木/竹","mat":"竹木+织物内衬","cats":["礼盒与手提"],"src":["电商品牌"],"p":6.5,"w":350.0,"ef":null,"cf":null,"cost":6695.0,"score":null,"kb":null,"est":[12,12,14,9],"estS":47,"estWhy":"竹木类，鼓励留用、废弃按木质处理","fit":"高客单伴手礼；不可推“环保”概念(重材+低回收)","recy":"中：鼓励留用，废弃按木质处理"},{"name":"竹纤维吸管","spec":"6×200mm","mat":"竹粉+PLA","cats":["智能功能包装"],"src":["学生竞赛"],"p":0.08,"w":1.2,"ef":1.0,"cf":0.0012,"cost":82.4,"score":null,"kb":null,"est":[3,8,13,4],"estS":28,"estWhy":"竹纤维/竹粉+PLA，堆肥为主","fit":"替代纸吸管：耐泡性优于纸，成本接近 PLA 吸管","recy":"可堆肥"},{"name":"竹纤维餐具（碗）","spec":"500ml","mat":"竹粉+PLA","cats":["农林废弃物"],"src":["学生竞赛"],"p":1.2,"w":28.0,"ef":1.0,"cf":0.028,"cost":1236.0,"score":null,"kb":null,"est":[3,8,13,4],"estS":28,"estWhy":"竹纤维/竹粉+PLA，堆肥为主","fit":"竹基材料+乡村产业振兴，社会价值维度加分","recy":"可堆肥"},{"name":"纸吸管","spec":"10×210mm","mat":"纸+食品胶","cats":["饮品店","连锁门店通用包材"],"src":["中小商家","后勤采购"],"p":0.04,"w":0.9,"ef":1.0,"cf":0.0009,"cost":41.2,"score":null,"kb":null,"est":[22,9,18,7],"estS":56,"estWhy":"食品接触纸制品，可降解但抗油弱","fit":"先执行“不主动提供”，再换纸吸管降投诉","recy":"数月降解"},{"name":"纸基复合包（250ml）","spec":"250ml 利乐型","mat":"纸/PE/AL 复合","cats":["饮品乳品"],"src":["新品开发"],"p":0.42,"w":12.0,"ef":1.6,"cf":0.0192,"cost":432.6,"score":null,"kb":null,"est":[14,14,11,7],"estS":46,"estWhy":"纸基+膜复合，回收需分离","fit":"UHT 乳品低碳方案；单件碳仅 0.019kg，碳排最低梯队","recy":"复合难分离；纸层可回收(需专业线)"},{"name":"纸浆模塑内托","spec":"膏霜/香水内托","mat":"甘蔗渣/回收纸浆","cats":["美妆礼盒"],"src":["新品开发"],"p":0.35,"w":12.0,"ef":0.5,"cf":0.006,"cost":360.5,"score":null,"kb":null,"est":[26,13,22,10],"estS":71,"estWhy":"纸浆模塑非食品接触件，可堆肥、回收顺畅","fit":"替代 EVA/珍珠棉内托，环保与成本双优","recy":"可回收/可堆肥"},{"name":"纸浆模塑分餐托盘","spec":"5格","mat":"甘蔗渣/回收纸浆","cats":["以纸代塑"],"src":["学生竞赛"],"p":0.3,"w":15.0,"ef":0.5,"cf":0.0075,"cost":309.0,"score":null,"kb":null,"est":[15,6,12,10],"estS":43,"estWhy":"纸浆模塑食品接触件，吸油后降值","fit":"食堂场景“以纸代塑”替换密胺托盘的实证案例","recy":"可回收/可堆肥"},{"name":"纸浆模塑分餐盘","spec":"5格","mat":"甘蔗渣/回收纸浆","cats":["食堂打包与外送"],"src":["后勤采购"],"p":0.3,"w":15.0,"ef":null,"cf":null,"cost":309.0,"score":null,"kb":null,"est":[15,6,12,10],"estS":43,"estWhy":"纸浆模塑食品接触件，吸油后降值","fit":"堂食分餐盘直换塑料/密胺托，批量直采可再降本","recy":"高：沾油后难回收"},{"name":"纸浆模塑礼盒","spec":"天地盖","mat":"甘蔗渣/竹浆","cats":["文创礼品店","礼盒与手提"],"src":["中小商家","电商品牌"],"p":1.8,"w":70.0,"ef":0.5,"cf":0.035,"cost":1854.0,"score":null,"kb":null,"est":[26,13,22,10],"estS":71,"estWhy":"纸浆模塑非食品接触件，可堆肥、回收顺畅","fit":"食品类礼盒需 GB 4806.8 检测报告","recy":"可回收/可堆肥"},{"name":"纸浆模塑缓冲垫","spec":"定型内衬","mat":"甘蔗渣/回收纸浆","cats":["快递袋与缓冲类","以纸代塑","园区物流与行政寄递"],"src":["电商品牌","学生竞赛","后勤采购","新品开发"],"p":0.14,"w":5.0,"ef":0.5,"cf":0.0025,"cost":144.2,"score":74,"kb":[28,13,23,10],"est":null,"estS":null,"estWhy":"","fit":"数码/酒类定制内衬；直换珍珠棉，环保与成本双优","recy":"低：干净干燥即可回收"},{"name":"纸浆模塑蛋挞托","spec":"单孔","mat":"甘蔗渣/回收纸浆","cats":["烘焙甜品店"],"src":["中小商家"],"p":0.07,"w":2.5,"ef":0.5,"cf":0.0013,"cost":72.1,"score":null,"kb":null,"est":[26,13,22,10],"estS":71,"estWhy":"纸浆模塑非食品接触件，可堆肥、回收顺畅","fit":"极低单价，随主材一起下单省运费","recy":"60~90 天降解"},{"name":"纸浆模塑餐盒","spec":"750ml 单格带盖","mat":"甘蔗渣/竹浆模塑","cats":["食品预制菜"],"src":["新品开发"],"p":0.55,"w":32.0,"ef":0.5,"cf":0.016,"cost":566.5,"score":42,"kb":null,"est":null,"estS":null,"estWhy":"","fit":"干性/冷链食品低碳主选；高油高湿需加内衬或淋膜","recy":"可堆肥 60~90 天"},{"name":"菌丝体缓冲垫","spec":"定制异形","mat":"菌丝体+农业废弃物","cats":["生物基可降解"],"src":["学生竞赛"],"p":4.5,"w":35.0,"ef":0.5,"cf":0.0175,"cost":4635.0,"score":null,"kb":null,"est":[5,14,16,4],"estS":39,"estWhy":"菌丝体，可堆肥但无回收链","fit":"前沿材料：生长成型免模具、碳负潜力——答辩最亮叙事点","recy":"可堆肥 45天内"},{"name":"蒸煮袋（耐121℃）","spec":"250g 装 自立袋","mat":"PET/AL/CPP 三层复合","cats":["食品预制菜"],"src":["新品开发"],"p":0.45,"w":10.0,"ef":3.2,"cf":0.032,"cost":463.5,"score":null,"kb":null,"est":[8,12,8,6],"estS":34,"estWhy":"多层复合，层间难分离","fit":"常温预制菜/软罐头首选；121℃杀菌保质12个月+","recy":"含铝层不可分离，回收差"},{"name":"蜂窝纸信封","spec":"12×18cm","mat":"全纸蜂窝","cats":["减量电商直发"],"src":["学生竞赛"],"p":0.12,"w":6.0,"ef":0.9,"cf":0.0054,"cost":123.6,"score":null,"kb":null,"est":[27,13,22,10],"estS":72,"estWhy":"纯纸/瓦楞/牛皮纸，回收体系最成熟","fit":"全纸替代气泡信封；缓冲性能需跌落实测支撑","recy":"可回收/可降解"},{"name":"蜂窝纸填充","spec":"定长裁切","mat":"牛皮纸蜂窝","cats":["快递袋与缓冲类","以纸代塑","园区物流与行政寄递"],"src":["电商品牌","学生竞赛","后勤采购","新品开发"],"p":0.1,"w":5.5,"ef":0.9,"cf":0.005,"cost":103.0,"score":null,"kb":null,"est":[27,13,22,10],"estS":72,"estWhy":"纯纸/瓦楞/牛皮纸，回收体系最成熟","fit":"直换气泡膜；与纸箱同链回收，环保人设必换件","recy":"低：可直接回收"},{"name":"铝箔复合自立袋","spec":"100g 装 拉链自立袋","mat":"PET/AL/PE + 拉链","cats":["食品预制菜"],"src":["新品开发"],"p":0.35,"w":7.0,"ef":3.5,"cf":0.0245,"cost":360.5,"score":null,"kb":null,"est":[8,12,8,6],"estS":34,"estWhy":"多层复合，层间难分离","fit":"咖啡豆/宠粮/坚果长保质标杆；拉链复封体验好","recy":"多层复合难分离，回收差"},{"name":"铝箔覆膜瓦楞保温箱","spec":"3~5L","mat":"瓦楞纸+铝箔覆膜","cats":["团体配餐与冷链"],"src":["后勤采购"],"p":0.8,"w":120.0,"ef":null,"cf":null,"cost":824.0,"score":null,"kb":null,"est":[14,14,11,7],"estS":46,"estWhy":"纸基+膜复合，回收需分离","fit":"替换 EPS 的现成方案；小号快照价 ¥0.75~0.85","recy":"低：纸箱回收体系成熟"},{"name":"铝箔覆膜瓦楞箱","spec":"3~5L 一次性","mat":"瓦楞纸+铝箔覆膜","cats":["生鲜冷链"],"src":["新品开发"],"p":0.8,"w":120.0,"ef":1.5,"cf":0.18,"cost":824.0,"score":null,"kb":null,"est":[14,14,11,7],"estS":46,"estWhy":"纸基+膜复合，回收需分离","fit":"一次性冷链替代 EPS；配合冰袋使用","recy":"纸箱可回收（去膜）"},{"name":"铝箔餐盒","spec":"750ml 带盖","mat":"铝箔(8011)","cats":["快餐小吃店","食堂打包与外送"],"src":["中小商家","后勤采购"],"p":0.5,"w":11.0,"ef":11.5,"cf":0.1265,"cost":515.0,"score":null,"kb":null,"est":[26,15,20,18],"estS":79,"estWhy":"单一铝箔，可回炉但常带油污","fit":"烧烤店专用；单件碳最高，别做环保宣传点","recy":"100% 可回炉，不可降解"},{"name":"铝罐（330ml）","spec":"330ml 两片罐","mat":"铝(罐体+盖)","cats":["饮品乳品"],"src":["新品开发"],"p":0.5,"w":13.0,"ef":11.5,"cf":0.1495,"cost":515.0,"score":null,"kb":null,"est":[28,20,22,20],"estS":90,"estWhy":"单一铝罐，闭环回收价值最高","fit":"气泡饮/精酿/高端饮品；单件碳 0.15kg 最高，减重优先","recy":"100%可无限回收，回收价值最高"},{"name":"铝罐（气雾 150ml）","spec":"150ml 气雾罐","mat":"铝 + 阀门","cats":["日化个护"],"src":["新品开发"],"p":1.1,"w":25.0,"ef":11.5,"cf":0.2875,"cost":1133.0,"score":null,"kb":null,"est":[28,20,22,20],"estS":90,"estWhy":"单一铝罐，闭环回收价值最高","fit":"喷雾类（防晒/定型）；压力容器需符合危包规定","recy":"铝可无限回收，阀门需分离"},{"name":"锡纸保温袋","spec":"24×30cm","mat":"铝箔+PE 复合","cats":["卤味熟食店"],"src":["中小商家"],"p":0.35,"w":15.0,"ef":1.5,"cf":0.0225,"cost":360.5,"score":null,"kb":null,"est":[8,12,8,6],"estS":34,"estWhy":"多层复合，层间难分离","fit":"烧烤/卤味外卖保温；冬季销量高","recy":"复合难回收"},{"name":"防油牛皮纸袋","spec":"30×12×9cm(450g 吐司)","mat":"防油处理牛皮纸","cats":["烘焙甜品店","连锁门店通用包材"],"src":["中小商家","后勤采购"],"p":0.13,"w":7.0,"ef":1.2,"cf":0.0084,"cost":133.9,"score":null,"kb":null,"est":[22,9,18,7],"estS":56,"estWhy":"食品接触纸制品，可降解但抗油弱","fit":"每日耗材，按一周用量备货防断供","recy":"2~6 个月降解"},{"name":"飞机盒(一体成型)","spec":"180×130×60mm","mat":"三层瓦楞","cats":["快递纸箱类"],"src":["电商品牌"],"p":0.45,"w":60.0,"ef":null,"cf":null,"cost":463.5,"score":null,"kb":null,"est":[27,13,22,10],"estS":72,"estWhy":"纯纸/瓦楞/牛皮纸，回收体系最成熟","fit":"小件饰品/数码配件；折叠快省仓储，工时成本低","recy":"低"},{"name":"食品级硅油纸","spec":"30×40cm 裁片","mat":"木浆+硅油涂层","cats":["烘焙甜品店"],"src":["中小商家"],"p":0.04,"w":1.2,"ef":1.2,"cf":0.0014,"cost":41.2,"score":null,"kb":null,"est":[22,9,18,7],"estS":56,"estWhy":"食品接触纸制品，可降解但抗油弱","fit":"按月备货；注意防潮存放","recy":"涂层延缓降解"}];
+
+let mode = "budget";
+let srcFilter = "all";
+let showEst = true;
+let qty = 1000;
+const LOSS_RATE = 0.03;
+const QTY_MIN = 1, QTY_MAX = 1000000;
+const tb = document.getElementById("rankBody");
+const boardTitle = document.getElementById("boardTitle");
+const boardMeta = document.getElementById("boardMeta");
+const sortNote = document.getElementById("sortNote");
+const panel = document.getElementById("panel");
+const panelBody = document.getElementById("panelBody");
+
+const SRC_NAMES = ["中小商家","电商品牌","学生竞赛","后勤采购","新品开发"];
+
+function norm(s){ return String(s).toLowerCase().replace(/\s+/g,""); }
+
+/* 数量测算口径：C总 = P单 × N × (1+r) */
+const money2 = x => x.toLocaleString("zh-CN", {minimumFractionDigits:2, maximumFractionDigits:2});
+const money1 = x => x.toLocaleString("zh-CN", {minimumFractionDigits:1, maximumFractionDigits:1});
+function costOf(d, n){ return d.p * n * (1 + LOSS_RATE); }
+function weightOf(d, n){ return d.w * n / 1000; }
+function cfTotalOf(d, n){ return d.cf == null ? null : d.cf * n; }
+function clampQty(v){
+  v = Math.round(Number(v));
+  if (!isFinite(v) || v < QTY_MIN) v = QTY_MIN;
+  if (v > QTY_MAX) v = QTY_MAX;
+  return v;
+}
+
+/* 评分口径：真实分优先，其次推定分（勾选时） */
+function effScore(d, withEst){
+  if (d.score != null) return d.score;
+  return (withEst && d.estS != null) ? d.estS : null;
+}
+function effDims(d, withEst){
+  if (d.kb) return d.kb;
+  return withEst ? (d.est || null) : null;
+}
+function userProfile(){
+  if (RUBRIC.some(x => wstate[x.key] == null)) return null;
+  const dims = RUBRIC.map(x => x.opts[wstate[x.key]].v);
+  return { dims: dims, total: dims.reduce((a, b) => a + b, 0) };
+}
+function matchOf(d, p){
+  const dm = effDims(d, showEst);
+  if (!dm || !p) return null;
+  let gap = 0;
+  for (let i = 0; i < 4; i++) gap += Math.abs(dm[i] - p.dims[i]);
+  return Math.max(0, Math.round(100 - gap));
+}
+
+function currentData(){
+  return srcFilter === "all" ? DATA : DATA.filter(d => d.src.includes(srcFilter));
+}
+
+function sortedData(){
+  const arr = [...currentData()];
+  const p = userProfile();
+  if (mode === "use" && umState.rel){
+    const rows = arr.filter(d => umState.rel.has(d.name));
+    rows.sort((a,b) => umState.rel.get(b.name).rel - umState.rel.get(a.name).rel || a.cost - b.cost);
+    return rows;
+  }
+  if (mode === "budget") {
+    arr.sort((a,b) => a.cost - b.cost || (effScore(b,showEst)||0) - (effScore(a,showEst)||0));
+  } else if (mode === "green") {
+    arr.sort((a,b) => (effScore(b,showEst)||-1) - (effScore(a,showEst)||-1) || a.cost - b.cost);
+  } else if (mode === "match" && p) {
+    arr.sort((a,b) => (matchOf(b,p)||0) - (matchOf(a,p)||0)
+      || (effScore(b,showEst)||0) - (effScore(a,showEst)||0)
+      || a.cost - b.cost);
+  } else {
+    arr.sort((a,b) => {
+      if (a.cf == null && b.cf == null) return a.cost - b.cost;
+      if (a.cf == null) return 1;
+      if (b.cf == null) return -1;
+      return a.cf - b.cf || a.cost - b.cost;
+    });
+  }
+  return arr;
+}
+
+function scoreClass(s){
+  if (s == null) return "na";
+  if (s >= 60) return "hi";
+  if (s >= 40) return "mid";
+  return "lo";
+}
+
+function gapTag(d, p){
+  const dm = effDims(d, showEst);
+  if (!dm || !p) return "";
+  let idx = -1, worst = 0;
+  for (let i = 0; i < 4; i++) {
+    const g = dm[i] - p.dims[i];
+    if (g < worst) { worst = g; idx = i; }
+  }
+  if (idx < 0 || worst > -5) return "";
+  const nm = ["基础可回收", "抗油污", "回收/降解", "再生价值"];
+  return `<span class="gap-tag">${nm[idx]}比你的标准低 ${-worst} 分</span>`;
+}
+
+function render(){
+  const arr = sortedData();
+  const p = userProfile();
+  tb.innerHTML = "";
+  arr.forEach((d, i) => {
+    const tr = document.createElement("tr");
+    const rk = i < 3 ? ` g${i+1}` : "";
+    const eff = effScore(d, showEst);
+    let cls = "", mch = "";
+    if (mode === "use" && umState.rel && umState.rel.has(d.name)) {
+      const ur = umState.rel.get(d.name);
+      cls = "m-" + (ur.rel >= 72 ? "hi" : (ur.rel >= 58 ? "mid" : "lo"));
+      mch = `<span class="mch">匹配 ${ur.rel}%</span>`;
+    }
+    if (mode === "match" && p) {
+      const m = matchOf(d, p);
+      const rel = eff == null ? "lo" : (eff >= p.total ? "hi" : (eff >= p.total - 10 ? "mid" : "lo"));
+      cls = "m-" + rel;
+      mch = (m == null) ? "" : `<span class="mch">匹配 ${m}%</span>`;
+    }
+    const pill = (eff == null)
+      ? '<span class="score-pill na">暂无</span>'
+      : (d.score != null
+          ? `<span class="score-pill ${scoreClass(eff)}">${eff}</span>`
+          : `<span class="score-pill ${scoreClass(eff)} est" title="推定依据：${d.estWhy}">推定 ${eff}</span>`);
+    tr.className = cls;
+    tr.innerHTML = `
+      <td><span class="rk${rk}">${i+1}</span></td>
+      <td class="name"><b>${d.name}</b><small>${d.spec}</small>${(mode === "match" && p) ? gapTag(d, p) : ""}</td>
+      <td><div class="cat-pills">${d.cats.map(c => `<span class="cat-pill">${c}</span>`).join("")}</div></td>
+      <td class="num">${d.p.toFixed(2)}</td>
+      <td class="num">${costOf(d, qty).toFixed(1)}</td>
+      <td class="cf">${d.cf != null ? d.cf.toFixed(4) : '<span class="dash">—</span>'}</td>
+      <td class="num">${pill}${mch}</td>
+      <td class="recy">${d.recy || "—"}</td>
+      <td class="fit">${d.fit || "—"}</td>
+    `;
+    tr.addEventListener("click", () => showDetail(d));
+    tb.appendChild(tr);
+  });
+
+  const scope = srcFilter === "all" ? "全部材料" : srcFilter;
+  if (mode === "use" && umState.rel) {
+    const names = umState.uses.map(umName).filter(Boolean);
+    boardTitle.textContent = `${scope} · 用途匹配`;
+    sortNote.innerHTML = `匹配用途：<b>${names.join(" + ") || "—"}</b>${umState.flags.cheap ? " · 预算敏感" : ""}${umState.flags.green ? " · 偏好环保" : ""}；排序＝<b>匹配度降序</b>（语义相近优先，非字面匹配）`;
+    boardMeta.textContent = `当前 ${arr.length} 款（匹配库 ${umState.rel.size} 款，全库 ${DATA.length} 款）；匹配度 ≥70 直接可用、58~69 需留意、其余为同类备选`;
+  } else if (mode === "budget") {
+    boardTitle.textContent = `${scope} · 预算优先`;
+    sortNote.innerHTML = `排序依据：<b>成本 C总 = 单价 × N × 1.03</b>（当前 N=${qty.toLocaleString("zh-CN")}，升序）；成本接近时绿色总分高者优先`;
+  } else if (mode === "green") {
+    boardTitle.textContent = `${scope} · 绿色优先`;
+    sortNote.innerHTML = "排序依据：<b>环保总分 S总 = S1+S2+S3+S4</b>（降序）；实测分优先，推定分（虚线标注）参与排序，得分接近时更轻更省者优先";
+  } else if (mode === "match" && p) {
+    const okCnt = arr.filter(d => { const e = effScore(d, showEst); return e != null && e >= p.total; }).length;
+    boardTitle.textContent = `${scope} · 按我的评分匹配`;
+    sortNote.innerHTML = `你的评分 <b>${p.total}</b> 分（S1 ${p.dims[0]} / S2 ${p.dims[1]} / S3 ${p.dims[2]} / S4 ${p.dims[3]}）；排序＝<b>四维分差绝对值之和越小越靠前</b>；<span class="mk" style="background:#1d6b45"></span>达标 <span class="mk" style="background:#d9a13c"></span>差 10 分内`;
+    boardMeta.textContent = `达标 ${okCnt} 款 / 当前 ${arr.length} 款（库内共 ${DATA.length} 款）；左侧色条：绿=达到你的分段，黄=接近，灰=不足`;
+  } else {
+    boardTitle.textContent = `${scope} · 低碳优先`;
+    sortNote.innerHTML = "排序依据：<b>单件碳足迹 CF = 净重 × 碳排因子</b>（升序，材料阶段筛查级）；无碳数据材料排后";
+  }
+  if (mode !== "match" && mode !== "use") boardMeta.textContent = `当前 ${arr.length} 款（库内共 ${DATA.length} 款）；点击任意一行查看单项详情`;
+  document.getElementById("chipCount").textContent = `收录材料：${DATA.length} 款`;
+
+  const realCnt = DATA.filter(d => d.score != null).length;
+  const estCnt = DATA.filter(d => d.score == null && d.estS != null).length;
+  document.getElementById("scoreNote").innerHTML =
+    `评分口径：源表实测 <b>${realCnt}</b> 款；其余 <b>${estCnt}</b> 款源表未评分，现按材质归类推定（虚线标注“推定”，悬停可看依据）——` +
+    `推定分只用于横向比较，不等于检测结论；取消勾选“含推定评分”后这些材料回到“暂无”。`;
+}
+
+function setMode(m){
+  if (m === "match" && !userProfile()) {
+    document.getElementById("wiz").scrollIntoView({behavior:"smooth", block:"center"});
+    return;
+  }
+  if (m === "use" && !umState.rel) return;
+  mode = m;
+  const ids = {budget:"btnBudget", green:"btnGreen", carbon:"btnCarbon", use:"btnUse", match:"btnMatch"};
+  Object.keys(ids).forEach(k => document.getElementById(ids[k]).classList.remove("on"));
+  document.getElementById(ids[m]).classList.add("on");
+  render();
+}
+
+function bar(label, val, max){
+  const pct = Math.round(val / max * 100);
+  return `
+    <div class="bar-row">
+      <div class="bar-label"><span>${label}</span><span>${val} / ${max}</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+    </div>`;
+}
+
+function showDetail(d){
+  const dims = d.kb ? d.kb : d.est;
+  const realSc = d.score != null;
+  const right = dims
+    ? `<div class="bars">
+        <div style="font-size:11.5px;margin-bottom:2px;color:${realSc ? "#123f2c" : "#a86a10"}">${realSc ? "评分来源：源表实测" : "评分来源：按材质归类推定（非检测结论）"}</div>
+        ${bar("S1 基础可回收属性", dims[0], 30)}
+        ${bar("S2 抗油污污染适配", dims[1], 25)}
+        ${bar("S3 回收/降解难易", dims[2], 25)}
+        ${bar("S4 再生循环价值", dims[3], 20)}
+        <div class="score-total">环保总分 <b>${realSc ? d.score : d.estS}</b> / 100${realSc ? "" : "（推定）"}</div>
+        ${realSc ? "" : `<div style="font-size:11.5px;color:#8a9b91;line-height:1.6">推定依据：${d.estWhy}。该项源表未评分，分值仅作横向参考。</div>`}
+      </div>`
+    : `<div class="no-score"><b>环保总分：暂无。</b>该材料源表未评分，也未启用推定口径——可参考碳足迹与回收/降解属性做定性比较。</div>`;
+  panelBody.innerHTML = `
+    <h3>${d.name} · 单项评估</h3>
+    <div class="detail-grid">
+      <div>
+        <table class="kv">
+          <tr><td>规格</td><td>${d.spec || "—"}</td></tr>
+          <tr><td>材质构成</td><td>${d.mat || "—"}</td></tr>
+          <tr><td>类别</td><td>${d.cats.join(" / ") || "—"}</td></tr>
+          <tr><td>单价</td><td>${d.p.toFixed(2)} 元/件</td></tr>
+          <tr><td>成本（N=${qty.toLocaleString("zh-CN")}）</td><td><b>${money2(costOf(d, qty))} 元</b>（含 3% 损耗）</td></tr>
+          <tr><td>单件净重</td><td>${d.w} g（总重 ${weightOf(d, qty).toFixed(2)} kg）</td></tr>
+          <tr><td>碳排因子</td><td>${d.ef != null ? d.ef + " kgCO₂e/kg" : "—（口径外材料）"}</td></tr>
+          <tr><td>单件碳足迹</td><td>${d.cf != null ? d.cf.toFixed(4) + " kgCO₂e（材料阶段）" : "—（口径外材料）"}</td></tr>
+          <tr><td>回收 / 降解</td><td>${d.recy || "—"}</td></tr>
+          <tr><td>使用建议</td><td>${d.fit || "—"}</td></tr>
+        </table>
+        <div class="src-tags">
+          <span class="src-tag" style="font-weight:700">收录来源</span>
+          ${d.src.map(s => `<span class="src-tag">${s}</span>`).join("")}
+        </div>
+        <button class="calc-jump" data-calc="${d.name}">带入数量测算（N=${qty.toLocaleString("zh-CN")}）</button>
+      </div>
+      ${right}
+    </div>`;
+  panel.classList.add("show");
+  panel.scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+
+function gramHits(q, text){
+  const t = norm(text);
+  let n = 0;
+  for (let i = 0; i < q.length - 1; i++){ if (t.includes(q.substr(i, 2))) n++; }
+  return n;
+}
+
+function chipsHTML(arr, limit){
+  return `<div class="lookup-list">${arr.slice(0, limit || 24).map(x =>
+    `<button data-n="${x.d.name}">${x.d.name}${x.rel != null && x.rel < 100 ? " · " + x.rel + "%" : ""}</button>`).join("")}</div>`;
+}
+
+function doSearch(){
+  const raw = document.getElementById("q").value.trim();
+  if (!raw) { panel.classList.remove("show"); return; }
+  const q = norm(raw);
+  const ex = extractKeywords(raw);
+  const uses = [];
+  ex.found.forEach(f => { if (uses.indexOf(f.use) < 0) uses.push(f.use); });
+  if (uses.length){
+    umState.uses = uses;
+    umState.flags.cheap = ex.flags.has("cheap");
+    umState.flags.green = ex.flags.has("green");
+    umState.flags.box = ex.flags.has("box");
+    umState.kw = ex.found.slice(0, 10);
+    document.getElementById("umCheap").checked = umState.flags.cheap;
+    document.getElementById("umGreen").checked = umState.flags.green;
+    umRenderKw(); umRenderUses(); umCompute();
+
+    const all = rankByUses(uses, umState.flags, DATA).list;
+    const direct = DATA.map(d => {
+      const hn = gramHits(q, d.name);
+      const hm = gramHits(q, (d.mat || "") + " " + (d.spec || ""));
+      const hc = gramHits(q, d.cats.join(" "));
+      return {d:d, score: hn * 3 + hm * 2 + hc};
+    }).filter(x => x.score >= 3).sort((a,b) => b.score - a.score || a.d.cost - b.d.cost).slice(0, 10);
+    const seen = new Set(direct.map(x => x.d.name));
+    const rest = all.filter(x => x.rel >= 45 && !seen.has(x.d.name));
+    panelBody.innerHTML = `
+      <h3>“${raw}” → 理解为 ${uses.map(umName).join(" + ")}</h3>
+      <div style="font-size:12.5px;color:var(--muted);margin:2px 0 6px">先给名称 / 材质直接相关的，再给同义近义、同类可替代的（按匹配度）：</div>
+      ${direct.length ? `<div class="srch-sub">名称 / 材质直接命中 ${direct.length} 款</div>${chipsHTML(direct.map(x => ({d:x.d})), 10)}` : ""}
+      <div class="srch-sub">语义相近 ${rest.length} 款（按用途匹配度）</div>
+      ${chipsHTML(rest, 14)}`;
+  } else {
+    const list = fuzzyList(raw, DATA);
+    if (!list.length){
+      panelBody.innerHTML = `
+        <div class="unknown"><b>暂无该材料数据。</b>本知识库现收录 ${DATA.length} 款包装，不做库外估算；也可以换成“用途说法”（如“热菜打包”“防摔快递”“送礼”）再查。可尝试常见材料：</div>
+        ${chipsHTML(["PP 塑料餐盒","甘蔗浆餐盒","纸浆模塑缓冲垫","PE 快递袋","全降解快递袋","铝箔餐盒","三层瓦楞快递箱","循环餐盒（押金制）","菌丝体缓冲垫","蜂窝纸填充"].map(n => ({d:{name:n}})))}`;
+      bindLookup();
+      panel.classList.add("show");
+      panel.scrollIntoView({behavior:"smooth", block:"nearest"});
+      return;
+    }
+    panelBody.innerHTML = `<h3>与“${raw}”语义相近 ${list.length} 项</h3>
+      <div style="font-size:12.5px;color:var(--muted);margin:2px 0 6px">按同义 / 近义 / 同类扩展匹配，不要求字面一致：</div>
+      ${chipsHTML(list, 24)}`;
+  }
+  bindLookup();
+  panel.classList.add("show");
+  panel.scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+
+function bindLookup(){
+  panelBody.querySelectorAll("[data-n]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const hit = DATA.find(d => d.name === btn.dataset.n);
+      if (hit) showDetail(hit);
+    });
+  });
+}
+
+/* ================= 单品数量测算 ================= */
+let calcPlain = "";
+
+function csCard(label, val, unit, key){
+  return `<div class="cs-item${key ? " key" : ""}"><span>${label}</span><b>${val}<i>${unit}</i></b></div>`;
+}
+
+function calcPickData(){
+  const sel = document.getElementById("calcPick");
+  return DATA.find(x => x.name === sel.value) || DATA[0];
+}
+
+function calcRender(){
+  const d = calcPickData();
+  const n = qty;
+  const matCost = d.p * n;
+  const lossCost = matCost * LOSS_RATE;
+  const total = matCost + lossCost;
+  const per = d.p * (1 + LOSS_RATE);
+  const wTotal = weightOf(d, n);
+  const cf = d.cf, cfTotal = cfTotalOf(d, n);
+  const dims = d.kb || d.est;
+  const score = d.score != null ? d.score : (d.estS != null ? d.estS : null);
+  const scoreSrc = d.score != null ? "实测" : "推定";
+  const nTxt = n.toLocaleString("zh-CN");
+
+  /* ① 结果汇总 */
+  const cards = [
+    csCard("总成本 C总", money2(total), "元", true),
+    csCard("材料费", money2(matCost), "元"),
+    csCard("损耗 3%", money2(lossCost), "元"),
+    csCard("单件含损耗", per.toFixed(4), "元/件"),
+    csCard("总重 W总", wTotal.toFixed(2), "kg")
+  ];
+  if (cfTotal != null) cards.push(csCard("总碳足迹", cfTotal.toFixed(2), "kgCO₂e"));
+  if (score != null) cards.push(csCard("环保总分", score, "分 · " + scoreSrc));
+  document.getElementById("calcSum").innerHTML = cards.join("");
+
+  /* ② 计算过程（逐行代入） */
+  const steps = [];
+  steps.push(`取数：P单 = <code>${d.p.toFixed(2)} 元/件</code>（源表单价），N = <code>${nTxt} 件</code>，r = <code>3%</code>`);
+  steps.push(`材料费 = P单 × N = ${d.p.toFixed(2)} × ${nTxt} = <span class="res">${money2(matCost)} 元</span>`);
+  steps.push(`损耗 = 材料费 × r = ${money2(matCost)} × 0.03 = <span class="res">${money2(lossCost)} 元</span>`);
+  steps.push(`总成本 = 材料费 + 损耗 = <span class="res">${money2(total)} 元</span><br><small>等价式：P单 × N × (1+r) = ${d.p.toFixed(2)} × ${nTxt} × 1.03 = ${money2(total)}</small>`);
+  steps.push(`总重 = w单 × N ÷ 1000 = ${d.w} × ${nTxt} ÷ 1000 = <span class="res">${wTotal.toFixed(2)} kg</span>`);
+  if (cf != null){
+    steps.push(`单件碳足迹 CF单 = (w单 ÷ 1000) × EF = (${d.w} ÷ 1000) × ${d.ef} = ${cf.toFixed(4)} kgCO₂e<br>总碳 = CF单 × N = ${cf.toFixed(4)} × ${nTxt} = <span class="res">${cfTotal.toFixed(3)} kgCO₂e</span>`);
+  } else {
+    steps.push(`碳足迹：该材料源表未给出碳排因子 → <b>暂无</b>（保持“缺参不估算”口径）`);
+  }
+  steps.push(`环保总分 = S1+S2+S3+S4 = ${dims ? dims.join(" + ") + " = " + dims.reduce((a,b)=>a+b,0) : "暂无"}${dims ? `（${scoreSrc}，与数量无关）` : ""}`);
+  document.getElementById("calcSteps").innerHTML = `<h4>计算过程（逐行可取数复核）</h4>` +
+    steps.map((s, i) => `<div class="stp"><em>${i + 1}</em><div>${s}</div></div>`).join("");
+
+  /* ③ 反向验证 */
+  const checks = [];
+  const backP = total / (n * (1 + LOSS_RATE));
+  checks.push({name:"反算单价", expr:`C总 ÷ (N × 1.03) = ${money2(total)} ÷ ${(n * 1.03).toFixed(2)} = ${backP.toFixed(6)}`, expect:d.p, got:backP, tol:1e-6, unit:"元/件"});
+  checks.push({name:"分项相加", expr:`材料费 + 损耗 = ${money2(matCost)} + ${money2(lossCost)} = ${money2(matCost + lossCost)}`, expect:total, got:matCost + lossCost, tol:1e-6, unit:"元"});
+  checks.push({name:"单件 × 数量", expr:`${per.toFixed(6)} × ${nTxt} = ${(per * n).toFixed(4)}`, expect:total, got:per * n, tol:0.005, unit:"元"});
+  const backW = wTotal * 1000 / n;
+  checks.push({name:"总重反算", expr:`${wTotal.toFixed(4)} × 1000 ÷ ${nTxt} = ${backW.toFixed(6)}`, expect:d.w, got:backW, tol:1e-6, unit:"g"});
+  if (cfTotal != null){
+    checks.push({name:"总碳反算", expr:`${cfTotal.toFixed(4)} ÷ ${nTxt} = ${(cfTotal / n).toFixed(6)}`, expect:cf, got:cfTotal / n, tol:1e-6, unit:"kgCO₂e"});
+  }
+  document.getElementById("calcVerify").innerHTML = `<h4>反向验证（自动计算，${checks.length} 项）</h4>` +
+    checks.map(c => {
+      const diff = Math.abs(c.got - c.expect);
+      const ok = diff <= Math.max(c.tol, 1e-9);
+      return `<div class="vf"><span class="vf-b ${ok ? "ok" : "no"}">${ok ? "通过" : "不通过"}</span><b>${c.name}</b><code>${c.expr}</code><span class="gap">对照 ${c.expect.toFixed(4)} ${c.unit}，误差 ${diff.toExponential(2)}</span></div>`;
+    }).join("") +
+    `<div class="calc-note">通过＝反向推算能还原源表单价 / 净重，说明取值、损耗与量纲一致；不通过时先检查 N 是否为 0、单价或净重是否被改动。</div>`;
+
+  /* ④ 纯文本（复制用） */
+  calcPlain = [
+    `Carbon Pack 数量测算｜${d.name}`,
+    `P单 ${d.p.toFixed(2)} 元/件 × N=${n} 件，损耗率 3%`,
+    `材料费 ${money2(matCost)} 元；损耗 ${money2(lossCost)} 元；总成本 ${money2(total)} 元`,
+    `总重 ${wTotal.toFixed(2)} kg；` + (cfTotal != null ? `总碳足迹 ${cfTotal.toFixed(3)} kgCO₂e` : `碳足迹暂无`),
+    `环保总分 ${score == null ? "暂无" : score}${score == null ? "" : "（" + scoreSrc + "）"}`,
+    "",
+    "【计算过程】",
+    ...steps.map((s, i) => `${i + 1}. ` + s.replace(/<br\s*\/?>/gi, "；").replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">")),
+    "",
+    "【反向验证】",
+    ...checks.map(c => {
+      const diff = Math.abs(c.got - c.expect);
+      const ok = diff <= Math.max(c.tol, 1e-9);
+      return `${c.name}：${c.expr.replace(/<[^>]+>/g, "")}；对照 ${c.expect} ${c.unit}，误差 ${diff.toExponential(2)} → ${ok ? "通过" : "不通过"}`;
+    })
+  ].join("\n");
+}
+
+function calcCopyText(){
+  const btn = document.getElementById("calcCopy");
+  const done = () => { btn.textContent = "已复制"; setTimeout(() => { btn.textContent = "复制测算过程"; }, 1600); };
+  const fallback = () => {
+    const ta = document.createElement("textarea");
+    ta.value = calcPlain;
+    ta.style.position = "fixed"; ta.style.top = "-1000px"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    if (ok) done(); else { btn.textContent = "复制失败，请手动选择"; setTimeout(() => { btn.textContent = "复制测算过程"; }, 2000); }
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(calcPlain).then(done).catch(fallback);
+  } else fallback();
+}
+
+function setQty(v, from){
+  qty = clampQty(v);
+  const ti = document.getElementById("qtyInput");
+  const ci = document.getElementById("calcQty");
+  if (ti && from !== "toolbar") ti.value = qty;
+  if (ci && from !== "calc") ci.value = qty;
+  syncQtyUI();
+  render();
+  calcRender();
+  if (umState.rel && umState.uses.length) umCompute();
+}
+
+function syncQtyUI(){
+  document.querySelectorAll("#qtyPresets button, #calcPresets button").forEach(b => b.classList.toggle("on", +b.dataset.q === qty));
+  const th = document.getElementById("thQty");
+  if (th) th.textContent = qty.toLocaleString("zh-CN");
+}
+
+function onQtyTyping(e, from){
+  const raw = e.target.value;
+  if (raw === "" || raw === "-") return;
+  const v = Number(raw);
+  if (!isFinite(v)) return;
+  qty = clampQty(v);
+  if (String(qty) !== raw) e.target.value = qty;
+  const other = document.getElementById(from === "calc" ? "qtyInput" : "calcQty");
+  if (other) other.value = qty;
+  syncQtyUI();
+  render();
+  calcRender();
+  if (umState.rel && umState.uses.length) umCompute();
+}
+
+(function initCalc(){
+  const sel = document.getElementById("calcPick");
+  const groups = {};
+  DATA.forEach(d => { const g = d.src[0] || "其他"; (groups[g] = groups[g] || []).push(d); });
+  ["后勤采购","中小商家","电商品牌","学生竞赛","新品开发"].forEach(g => {
+    if (!groups[g]) return;
+    const og = document.createElement("optgroup");
+    og.label = g;
+    groups[g].forEach(d => {
+      const o = document.createElement("option");
+      o.value = d.name;
+      o.textContent = `${d.name}（${d.p.toFixed(2)} 元/件 · ${d.cats[0] || "未分类"}）`;
+      og.appendChild(o);
+    });
+    sel.appendChild(og);
+  });
+  Object.keys(groups).forEach(g => {
+    if (["后勤采购","中小商家","电商品牌","学生竞赛","新品开发"].indexOf(g) >= 0) return;
+    const og = document.createElement("optgroup");
+    og.label = g;
+    groups[g].forEach(d => {
+      const o = document.createElement("option");
+      o.value = d.name;
+      o.textContent = `${d.name}（${d.p.toFixed(2)} 元/件 · ${d.cats[0] || "未分类"}）`;
+      og.appendChild(o);
+    });
+    sel.appendChild(og);
+  });
+  sel.value = DATA.some(d => d.name === "PP 塑料餐盒") ? "PP 塑料餐盒" : DATA[0].name;
+  sel.addEventListener("change", calcRender);
+
+  const ci = document.getElementById("calcQty");
+  ci.addEventListener("input", e => onQtyTyping(e, "calc"));
+  ci.addEventListener("blur", () => { ci.value = qty; });
+  const ti = document.getElementById("qtyInput");
+  ti.addEventListener("input", e => onQtyTyping(e, "toolbar"));
+  ti.addEventListener("blur", () => { ti.value = qty; });
+
+  document.querySelectorAll("#qtyPresets button, #calcPresets button").forEach(b => {
+    b.addEventListener("click", () => setQty(+b.dataset.q));
+  });
+  document.getElementById("calcCopy").addEventListener("click", calcCopyText);
+  syncQtyUI();
+  calcRender();
+})();
+
+document.addEventListener("click", e => {
+  const el = e.target.closest ? e.target.closest("[data-calc]") : null;
+  if (!el) return;
+  const hit = DATA.find(d => d.name === el.dataset.calc);
+  if (!hit) return;
+  const sel = document.getElementById("calcPick");
+  sel.value = hit.name;
+  calcRender();
+  document.getElementById("calc").scrollIntoView({behavior:"smooth", block:"start"});
+});
+
+/* ================= 用途匹配引擎（语义相近匹配，非字面匹配） ================= */
+const ROLE_DEFS = [
+  {id:"后勤采购", label:"校园食堂后勤采购", sub:"团餐打包 · 冷链 · 寄递",
+   sample:"我是学校食堂后勤，中午 800 份热菜要打包外带，怕汤汁洒，预算尽量低，最好还能回收"},
+  {id:"中小商家", label:"中小商家 / 门店", sub:"熟食 · 烘焙 · 饮品",
+   sample:"卤味店要做同城外发，想真空锁鲜、不漏油，成本别太高"},
+  {id:"电商品牌", label:"电商品牌 / 卖家", sub:"快递发货 · 礼盒",
+   sample:"卖玻璃杯的，要发快递怕摔，还想配一个能送人的礼盒"},
+  {id:"学生竞赛", label:"学生竞赛 / 课题", sub:"选材对比 · 减塑方案",
+   sample:"做校园减塑课题，想对比可降解餐盒和循环餐盒哪个更划算"},
+  {id:"新品开发", label:"新品开发 / 产品经理", sub:"包装开发 · 货架期",
+   sample:"预制菜要能耐 121℃ 蒸煮、阻隔氧气的软包装"},
+  {id:"all", label:"通用 / 不限身份", sub:"全库语义检索",
+   sample:"帮找一个便宜又环保的打包袋"}
+];
+
+const USE_DEFS = [
+  {id:"hot",      name:"热菜热饭打包",  food:true,  rigid:1, solid:1, hot:1,   oil:.6, leak:.5},
+  {id:"soup",     name:"汤品粥品防漏",  food:true,  rigid:1, solid:1, hot:1,   oil:.4, leak:1},
+  {id:"tray",     name:"分格团餐配送",  food:true,  rigid:1, solid:1, hot:.4,  oil:.5, leak:.8, cold:.3},
+  {id:"coldchain",name:"生鲜冷链保温",  cold:1,     insul:1,  buffer:.6},
+  {id:"express",  name:"电商快递发货",  logistics:1,buffer:.4},
+  {id:"fragile",  name:"易碎品缓冲防护",buffer:1,    logistics:.6},
+  {id:"gift",     name:"礼盒赠品包装",  gift:1},
+  {id:"drink",    name:"饮品奶茶出杯",  food:true,  drink:1, leak:.5},
+  {id:"cook",     name:"熟食卤味锁鲜",  food:true,  solid:1, leak:.9, cold:.5},
+  {id:"prep",     name:"预制菜蒸煮包装",food:true,  solid:1, hot:.7,  leak:1},
+  {id:"reuse",    name:"循环餐具周转",  reuse:1},
+  {id:"deg",      name:"可降解替代选型",food:true,  deg:1},
+  {id:"daily",    name:"日化个护灌装",  daily:1}
+];
+
+const KW_DICT = [
+  {use:"hot",        words:["热菜","热饭","热食","热汤","盒饭","饭菜","炒菜","快餐","打菜","盛饭","午餐","晚餐","早点","面条","米线","麻辣烫","砂锅","打包","外带","外卖","食堂","用餐","饭菜","餐盒","饭盒","打包盒"]},
+  {use:"soup",       words:["汤","粥","汤汁","洒","防漏","漏汤","滴漏","渗漏","汁水","带汤","漏汁"]},
+  {use:"tray",       words:["团餐","配餐","分格","多格","套餐","课间餐","营养餐","分餐"]},
+  {use:"coldchain",  words:["冷链","生鲜","冷藏","冷冻","冰袋","保温","泡沫箱","水果","蔬菜","果蔬","酸奶","乳品","保鲜","冷鲜","冷藏配送"]},
+  {use:"express",    words:["快递","发货","寄","邮寄","物流","包裹","电商","仓库","纸箱","寄递","派送"]},
+  {use:"fragile",    words:["易碎","缓冲","防震","防摔","摔","碎","填充","气泡","防撞","保护"]},
+  {use:"gift",       words:["礼盒","送礼","礼品","伴手礼","颜值","礼袋","手提袋","烫金","赠品"]},
+  {use:"drink",      words:["奶茶","咖啡","饮料","饮品","杯子","吸管","冷饮","喝","出杯"]},
+  {use:"cook",       words:["卤味","熟食","锁鲜","真空","鸭脖","酱货","卤菜","烧腊"]},
+  {use:"prep",       words:["预制菜","蒸煮","料理包","复热","高温杀菌","121","料理"]},
+  {use:"reuse",      words:["循环","周转","押金","复用","重复使用","归还","循环箱"]},
+  {use:"deg",        words:["可降解","全降解","降解","生物基","堆肥","环保材料","减塑"]},
+  {use:"daily",      words:["日化","美妆","护肤","个护","泵头","软管","精华","洗护","香水"]}
+];
+const ATTR_DICT = [
+  {flag:"cheap", words:["预算","便宜","省钱","成本低","低价","划算","控成本","价格","省钱"]},
+  {flag:"green", words:["环保","可降解","绿色","减碳","低碳","可持续","可回收","回收","堆肥","减塑"]}
+];
+
+const _fCache = new Map();
+function feats(d){
+  if (_fCache.has(d.name)) return _fCache.get(d.name);
+  const t = (d.name+" "+(d.spec||"")+" "+(d.mat||"")+" "+d.cats.join(" ")+" "+(d.fit||"")+" "+(d.recy||"")).toLowerCase();
+  const dims = d.kb || d.est || null;
+  const f = {
+    t: t,
+    food: /餐盒|餐盘|分餐|碗|杯|瓶|罐|托盘|盘|吸管|餐具|酱料|熟食盒|果切|蛋糕盒|淋膜|食品|蒸煮袋|真空袋|保鲜|纸基复合包|蛋挞托|硅油纸|酸奶/.test(t),
+    hot:  /餐盒|碗|餐盘|分餐|蒸煮|微波|保温|铝箔|耐121|淋膜/.test(t),
+    leak: /卡扣|防漏|密封|带盖|旋盖|自立袋|封口|气调|真空|一体成型/.test(t),
+    logistics: /快递|物流|寄递|纸箱|信封|胶带|文件封|飞机盒|折叠箱|周转箱|缓冲/.test(t),
+    buffer: /缓冲垫|缓冲(?!类)|气泡|珍珠棉|填充|内托|气柱|蜂窝纸|epp|epe/.test(t),
+    gift: /礼盒|手提|丝带|彩盒|烫金|天地盖|书型|棉麻绳|亚克力|精裱/.test(t),
+    reuse: /循环|周转|押金|可重复/.test(t),
+    deg: /降解|pla|pbat|淀粉|甘蔗|秸秆|稻壳|竹|菌丝|玉米|生物基|农林废弃物/.test(t),
+    paper: /纸|瓦楞|牛皮|卡纸|蜂窝|纸浆/.test(t),
+    cold: /冷链|生鲜|保鲜|冷藏|冰|果蔬|水果|蔬菜|气调|酸奶|乳品|真空/.test(t),
+    drink: /杯|吸管|瓶|罐|饮品|奶茶|咖啡|饮料|乳品|冷饮/.test(t),
+    daily: /日化|个护|美妆|护肤|泵头|软管|滴管|香水/.test(t),
+    cost: d.cost,
+    s2: dims ? dims[1] : null
+  };
+  _fCache.set(d.name, f);
+  return f;
+}
+
+/* 关键词提取：最长匹配 + 屏蔽已命中片段，避免“汤”重复吃掉“汤汁”；属性词（预算/环保）独立扫描 */
+function extractKeywords(text){
+  const raw = norm(text).replace(/[，。,.!！?？;；:：、（）()【】\[\]"'“”\s]/g, "");
+  const found = [], flags = new Set();
+  ATTR_DICT.forEach(g => g.words.forEach(w => { if (raw.includes(norm(w))) flags.add(g.flag); }));
+  /* 形态意图：说了“餐盒/饭盒/盒/碗/盘”就要求刚性盛装，杯瓶吸管降为备选 */
+  if (/餐盒|饭盒|打包盒|便当盒|碗|餐盘|托盘|盒子/.test(raw) && !/杯|吸管/.test(raw)) flags.add("box");
+  const dict = [];
+  KW_DICT.forEach(g => g.words.forEach(w => dict.push({w:w, use:g.use})));
+  dict.sort((a,b) => b.w.length - a.w.length);
+  let masked = raw;
+  dict.forEach(item => {
+    const k = norm(item.w);
+    if (!k || !masked.includes(k)) return;
+    masked = masked.split(k).join("※");
+    found.push({word:item.w, use:item.use});
+  });
+  return {found:found, flags:flags, raw:raw};
+}
+
+function useW(u, k){
+  return u[k] === true ? 1 : (typeof u[k] === "number" ? u[k] : 0);
+}
+
+/* 单用途打分：品类门槛 + 耐热 / 抗油污 / 防漏 / 成本 / 环保 */
+function scoreOne(d, u){
+  const f = feats(d);
+  let s = 0, hard = false;
+  const why = [], risk = [];
+  if (useW(u,"food")){
+    if (f.food){ s += 24; why.push("食品接触用途"); }
+    else { s -= 32; hard = true; risk.push("非食品接触，不能直接盛装食品"); }
+    /* 容器形态：饭菜需要刚性餐盒 / 碗，杯瓶吸管只作备选 */
+    if (u.solid && f.food && /吸管|杯|瓶|罐/.test(f.t) && !/碗/.test(f.t)){
+      s -= 18; hard = true; risk.push("杯 / 吸管类属饮具，不适合盛装饭菜");
+    }
+    if (u.rigid && f.food){
+      if (/袋/.test(f.t)){ s -= 10; hard = true; risk.push("袋类无刚性支撑，热食外带易渗漏"); }
+      else if (/盘/.test(f.t) && !/盖/.test(f.t)){ s -= 6; risk.push("盘类无盖，配送途中易洒"); }
+    }
+  }
+  if (useW(u,"logistics")){
+    if (f.logistics){ s += 18; why.push("物流 / 寄递品类"); }
+    else { s -= 26; }
+  }
+  if (useW(u,"buffer")){ if (f.buffer){ s += 16; why.push("缓冲防护结构"); } else { s -= 10*useW(u,"buffer"); } }
+  if (useW(u,"gift")){ if (f.gift){ s += 18; why.push("礼盒 / 提袋"); } else { s -= 16; } }
+  if (useW(u,"reuse")){ if (f.reuse){ s += 20; why.push("可循环复用"); } else { s -= 10; } }
+  if (useW(u,"drink")){ if (f.drink){ s += 14; why.push("饮品容器"); } else { s -= 16; } }
+  if (useW(u,"cold")){ if (f.cold){ s += 10*useW(u,"cold"); why.push("冷链 / 保鲜适配"); } else { s -= 5; } }
+  if (useW(u,"insul")){
+    if (/保温|泡沫|epp|eps|铝箔|冰袋|瓦楞/.test(f.t)){ s += 18*useW(u,"insul"); why.push("保温 / 隔热结构"); }
+  }
+  if (useW(u,"deg")){
+    if (f.deg){ s += 18*useW(u,"deg"); why.push("可降解 / 生物基材质"); }
+    else { s -= 12; }
+  }
+  if (useW(u,"daily")){ if (f.daily){ s += 18; why.push("个护灌装适配"); } else { s -= 22; } }
+  if (useW(u,"hot")){
+    if (f.hot){ s += 12*useW(u,"hot"); why.push("耐热盛装结构"); }
+    if (f.food && /pla|淀粉|玉米|甘蔗|秸秆|稻壳|纸浆|竹纤维/.test(f.t)){
+      s -= 9*useW(u,"hot");
+      risk.push("植物纤维 / PLA 耐热抗油一般，热汤久置易软塌");
+    }
+    if (/铝箔|铝罐/.test(f.t)){ s += 7; why.push("铝质耐高温"); }
+    if (f.food && /pet|petg/.test(f.t)) { s -= 6*useW(u,"hot"); risk.push("PET 耐热约 65℃，热汤热菜易变形"); }
+  }
+  if (useW(u,"oil") && f.s2 != null){
+    s += (f.s2/25)*14*useW(u,"oil");
+    if (f.s2 >= 20) why.push("抗油污强（S2 "+f.s2+"）");
+    else if (f.s2 <= 6) risk.push("抗油污弱（S2 "+f.s2+"），油污后难清洗、回收降值");
+  }
+  if (useW(u,"leak")){
+    if (f.leak){ s += 8*useW(u,"leak"); why.push("防漏 / 密封结构"); }
+    else if (useW(u,"food")){ s -= 5; risk.push("无卡扣密封结构，汤汁外送易渗漏"); }
+  }
+  if (u.cheap){
+    if (f.cost <= 300){ s += 7; why.push("千件成本低（"+f.cost.toFixed(0)+" 元/千件口径）"); }
+    else if (f.cost >= 1500){ s -= 7; risk.push("单价偏高（千件成本 ≥1500 元）"); }
+  }
+  if (u.green){
+    if (f.deg){ s += 6; why.push("生物基 / 可降解"); }
+    if (f.paper) s += 2;
+    if (/复合|多层|镀铝|亚克力/.test(f.t)) s -= 4;
+  }
+  return {s:s, why:why, risk:risk, hard:hard};
+}
+
+function rolePool(){
+  if (!umState || umState.role === "all") return DATA;
+  return DATA.filter(d => d.src.includes(umState.role));
+}
+
+function rankByUses(useIds, flags, pool){
+  const scenes = useIds.map(id => USE_DEFS.find(u => u.id === id)).filter(Boolean);
+  const list = (pool || rolePool()).map(d => {
+    let best = null;
+    const why = [], risk = [];
+    scenes.forEach(u => {
+      const r = scoreOne(d, Object.assign({}, u, {cheap:!!flags.cheap, green:!!flags.green}));
+      if (!best || r.s > best.s) best = r;
+      r.why.forEach(w => { if (why.indexOf(w) < 0 && why.length < 4) why.push(w); });
+      r.risk.forEach(w => { if (risk.indexOf(w) < 0 && risk.length < 2) risk.push(w); });
+    });
+    const bonus = scenes.length > 1 ? 3 * (scenes.length - 1) : 0;
+    let rel = Math.max(3, Math.min(99, Math.round(50 + best.s * 0.6 + bonus)));
+    if (best.hard) rel = Math.min(rel, 44);
+    /* 组合约束：说了盒/碗就要求刚性盛装，说了怕摔就要求缓冲结构 */
+    const f2 = feats(d);
+    if (flags.box && /吸管|杯|瓶|罐/.test(f2.t) && !/碗/.test(f2.t)) rel = Math.min(rel, 44);
+    if (scenes.some(x => x.id === "fragile")){
+      if (f2.buffer) rel = Math.min(99, rel);
+      else if (/箱|盒|托盘/.test(f2.t)) rel = Math.min(99, rel + 4);
+      else rel = Math.min(rel, 58);
+    }
+    return {d:d, rel:rel, why:best.why.slice(0,3), risk:best.risk.slice(0,2)};
+  }).sort((a,b) => b.rel - a.rel || a.d.cost - b.d.cost);
+  return {scenes:scenes, list:list};
+}
+
+/* 同义词扩展：把“饭盒/打包盒/便当盒”都当作“餐盒” */
+const SYN_GROUPS = [
+  {tag:"餐盒", keys:["饭盒","餐盒","打包盒","便当盒","快餐盒","食盒"]},
+  {tag:"碗",   keys:["汤碗","汤盒","汤杯","碗"]},
+  {tag:"纸箱", keys:["纸箱","箱子","快递箱","包装箱","箱"]},
+  {tag:"缓冲", keys:["缓冲","防震","防摔","气泡","珍珠棉","填充","内托"]},
+  {tag:"胶带", keys:["胶带","封箱","封缄"]},
+  {tag:"杯",   keys:["杯子","水杯","纸杯","饮料杯","杯"]},
+  {tag:"吸管", keys:["吸管"]},
+  {tag:"礼盒", keys:["礼盒","礼品盒","包装盒","手提盒"]},
+  {tag:"袋",   keys:["袋子","包装袋","手提袋","纸袋","塑料袋","快递袋"]},
+  {tag:"膜",   keys:["保鲜膜","膜"]},
+  {tag:"餐具", keys:["勺","叉","刀","餐具"]},
+  {tag:"瓶",   keys:["瓶","罐"]}
+];
+
+function fuzzyList(raw, pool){
+  const q = norm(raw);
+  if (!q) return [];
+  const terms = [];
+  SYN_GROUPS.forEach(g => {
+    if (g.keys.some(k => q.includes(norm(k)))) {
+      terms.push(norm(g.tag));
+      g.keys.forEach(k => terms.push(norm(k)));
+    }
+  });
+  const all = terms.length ? terms : [q];
+  return pool.map(d => {
+    const f = feats(d);
+    let rel = 0, why = [];
+    if (norm(d.name).includes(q) || norm(d.mat).includes(q)){
+      rel = 96; why = ["名称 / 材质直接命中"];
+    } else {
+      let hit = 0;
+      all.forEach(tm => { if (tm && f.t.includes(tm)) hit++; });
+      if (hit){ rel = Math.min(94, 56 + hit * 8); why = ["与“"+raw+"”同类或近义（"+hit+" 项特征命中）"]; }
+    }
+    return {d:d, rel:rel, why:why, risk:[]};
+  }).filter(x => x.rel > 0).sort((a,b) => b.rel - a.rel || a.d.cost - b.d.cost);
+}
+
+const umState = { role:"后勤采购", uses:[], flags:{cheap:false, green:false, box:false}, kw:[], rel:null };
+const umName = id => (USE_DEFS.find(u => u.id === id) || {}).name || id;
+const relCls = r => r >= 72 ? "" : (r >= 58 ? "mid" : "lo");
+
+function useCardHTML(x){
+  const d = x.d, sc = effScore(d, showEst);
+  return `<div class="um-card${x.rel >= 72 ? " top" : ""}">
+    <div class="row1">
+      <div class="nm">${d.name}<small>${d.spec || ""} · ${d.cats.join(" / ")}</small></div>
+      <span class="um-rel ${relCls(x.rel)}">${x.rel}%</span>
+    </div>
+    <div class="um-why">${x.why.slice(0,3).map(w => `<span>${w}</span>`).join("")}</div>
+    ${x.risk.length ? `<div class="um-risk">注意：${x.risk.join("；")}</div>` : ""}
+    <div class="um-meta"><span>成本（N=${qty.toLocaleString("zh-CN")}）<b>${costOf(d, qty).toFixed(1)}</b> 元</span><span>环保分 <b>${sc == null ? "暂无" : sc}</b></span><span>${d.p.toFixed(2)} 元/件</span></div>
+    <div class="btnline"><button data-um-detail="${d.name}">查看详情</button></div>
+  </div>`;
+}
+
+function umTip(msg){ document.getElementById("umTip").textContent = msg; }
+
+function umRenderRoles(){
+  const el = document.getElementById("umRoles");
+  el.innerHTML = ROLE_DEFS.map(r =>
+    `<button class="um-role${umState.role === r.id ? " on" : ""}" data-role="${r.id}"><b>${r.label}</b><span>${r.sub}</span></button>`
+  ).join("");
+  el.querySelectorAll("[data-role]").forEach(b => b.addEventListener("click", () => {
+    umState.role = b.dataset.role;
+    const rd = ROLE_DEFS.find(r => r.id === umState.role) || {};
+    umRenderRoles();
+    document.getElementById("umText").placeholder = rd.sample || "";
+    umTip("示例：" + (rd.sample || ""));
+    if (umState.uses.length) umCompute();
+  }));
+}
+
+function umRenderKw(){
+  const el = document.getElementById("umKw");
+  if (!umState.kw.length){
+    el.innerHTML = `<span class="lb">识别结果</span><span style="font-size:11.5px;color:#93a49a">输入一句话后，这里会显示提取出的关键词与它们对应的用途</span>`;
+    return;
+  }
+  el.innerHTML = `<span class="lb">关键词</span>` + umState.kw.map((k, i) =>
+    `<span class="kw-chip">${k.word}<i>→ ${umName(k.use)}</i><button data-kw="${i}" title="移除该关键词">×</button></span>`).join("");
+  el.querySelectorAll("[data-kw]").forEach(b => b.addEventListener("click", () => {
+    const k = umState.kw[+b.dataset.kw];
+    umState.kw = umState.kw.filter((_, i) => i !== +b.dataset.kw);
+    if (!umState.kw.some(x => x.use === k.use)) umState.uses = umState.uses.filter(u => u !== k.use);
+    umRenderKw(); umRenderUses();
+    if (umState.uses.length) umCompute(); else umClear(true);
+  }));
+}
+
+function umRenderUses(){
+  const el = document.getElementById("umUses");
+  el.innerHTML = `<span class="lb">用途选项</span>` + USE_DEFS.map(u =>
+    `<button class="use-chip${umState.uses.includes(u.id) ? " on" : ""}" data-use="${u.id}">${u.name}</button>`).join("");
+  el.querySelectorAll("[data-use]").forEach(b => b.addEventListener("click", () => {
+    const id = b.dataset.use;
+    if (umState.uses.includes(id)){
+      umState.uses = umState.uses.filter(x => x !== id);
+      umState.kw = umState.kw.filter(k => k.use !== id);
+    } else {
+      umState.uses = umState.uses.concat(id);
+    }
+    umRenderUses(); umRenderKw();
+    if (umState.uses.length) umCompute(); else umClear(true);
+  }));
+}
+
+function umClear(renderChips){
+  umState.uses = []; umState.kw = []; umState.rel = null;
+  document.getElementById("umResult").innerHTML = "";
+  document.getElementById("btnUse").disabled = true;
+  if (mode === "use") setMode("budget");
+  if (renderChips){ umRenderKw(); umRenderUses(); }
+}
+
+function umCompute(){
+  const res = rankByUses(umState.uses, umState.flags);
+  const full = res.list.filter(x => x.rel >= 45);
+  umState.rel = new Map(full.map(x => [x.d.name, x]));
+  const el = document.getElementById("umResult");
+  document.getElementById("btnUse").disabled = full.length === 0;
+  if (!full.length){
+    el.innerHTML = `<div class="um-empty">这批用途下没有合适材料——放宽条件，或换一种说法再试。</div>`;
+    return;
+  }
+  const top = full.slice(0, 8);
+  const ok = full.filter(x => x.rel >= 72).length;
+  el.innerHTML = `
+    <div class="um-sum">识别用途：<b>${res.scenes.map(s => s.name).join(" + ")}</b>${umState.flags.cheap ? " · 预算敏感" : ""}${umState.flags.green ? " · 偏好环保" : ""}
+      —— 命中 <b>${full.length}</b> 款（≥70% 直接可用 ${ok} 款）</div>
+    <div class="um-cards">${top.map(useCardHTML).join("")}</div>
+    <div class="um-foot">
+      <button class="um-ghost" id="umApply">把 ${full.length} 款按匹配度叠加到下方表格</button>
+      <span class="cnt">匹配度＝语义相近度：品类门槛 + 耐热 + 抗油污（S2）+ 防漏 + 成本 + 可回收，多项加权，不是关键词字面包含。</span>
+    </div>`;
+  document.getElementById("umApply").addEventListener("click", () => {
+    if (umState.role !== "all"){
+      srcFilter = umState.role;
+      document.querySelectorAll("#srcSeg button").forEach(x => x.classList.toggle("on", x.dataset.src === srcFilter));
+    }
+    setMode("use");
+    document.querySelector(".board").scrollIntoView({behavior:"smooth", block:"start"});
+  });
+}
+
+function umRun(){
+  const text = document.getElementById("umText").value.trim();
+  const ex = extractKeywords(text);
+  umTip("示例：" + ((ROLE_DEFS.find(r => r.id === umState.role) || {}).sample || ""));
+  if (!text){
+    umTip("先说一句你要做什么，或直接点下面的用途标签。");
+    return;
+  }
+  umState.kw = ex.found.slice(0, 10);
+  umState.flags.cheap = ex.flags.has("cheap");
+  umState.flags.green = ex.flags.has("green");
+  umState.flags.box = ex.flags.has("box");
+  document.getElementById("umCheap").checked = umState.flags.cheap;
+  document.getElementById("umGreen").checked = umState.flags.green;
+  const detected = [];
+  ex.found.forEach(f => { if (detected.indexOf(f.use) < 0) detected.push(f.use); });
+  if (detected.length) umState.uses = detected.slice();
+  umRenderKw(); umRenderUses();
+  if (!umState.uses.length){
+    umTip("没识别到具体用途词——可以直接点下面的用途标签，或换个说法（如“热菜打包”“快递发货”“礼盒”）。");
+    document.getElementById("umResult").innerHTML = "";
+    return;
+  }
+  umCompute();
+}
+
+document.addEventListener("click", e => {
+  const el = e.target.closest ? e.target.closest("[data-um-detail]") : null;
+  if (!el) return;
+  const hit = DATA.find(d => d.name === el.dataset.umDetail);
+  if (hit) showDetail(hit);
+});
+
+(function initUse(){
+  umRenderRoles(); umRenderUses(); umRenderKw();
+  const rd = ROLE_DEFS.find(r => r.id === umState.role) || {};
+  document.getElementById("umText").placeholder = rd.sample || "";
+  document.getElementById("umRun").addEventListener("click", umRun);
+  document.getElementById("umExample").addEventListener("click", () => {
+    document.getElementById("umText").value = rd.sample || "";
+    umRun();
+  });
+  document.getElementById("umCheap").addEventListener("change", e => {
+    umState.flags.cheap = e.target.checked;
+    if (umState.uses.length) umCompute();
+  });
+  document.getElementById("umGreen").addEventListener("change", e => {
+    umState.flags.green = e.target.checked;
+    if (umState.uses.length) umCompute();
+  });
+  document.getElementById("umText").addEventListener("keydown", e => {
+    if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); umRun(); }
+  });
+})();
+
+/* ===== 参与式评分工作台 ===== */
+const RUBRIC = [
+  {key:"s1", name:"S1 基础可回收", full:30, opts:[
+    {v:28, lo:25, hi:30, t:"单一材质，回收体系成熟（纸浆/铝/单一塑料）"},
+    {v:20, lo:15, hi:24, t:"条件型可回收：需分拣或剥离复合层"},
+    {v:9,  lo:5,  hi:14, t:"理论可回收，本地无稳定回收渠道"},
+    {v:2,  lo:0,  hi:4,  t:"不可回收，直接进生活垃圾"}
+  ]},
+  {key:"s2", name:"S2 抗油污适配", full:25, opts:[
+    {v:23, lo:20, hi:25, t:"耐油防水，污渍不影响回收"},
+    {v:15, lo:11, hi:19, t:"轻度油污可常规清洗"},
+    {v:6,  lo:1,  hi:10, t:"遇油污易渗透，大幅降值"},
+    {v:0,  lo:0,  hi:0,  t:"油污后完全报废"}
+  ]},
+  {key:"s3", name:"S3 回收/降解难易", full:25, opts:[
+    {v:23, lo:20, hi:25, t:"回收工艺成熟，或可自然降解"},
+    {v:15, lo:11, hi:19, t:"需工业堆肥或专业设备条件"},
+    {v:6,  lo:1,  hi:10, t:"流程复杂、能耗高、降解慢"},
+    {v:0,  lo:0,  hi:0,  t:"难降解也难回收，长效负担"}
+  ]},
+  {key:"s4", name:"S4 再生价值", full:20, opts:[
+    {v:18, lo:15, hi:20, t:"再生性能稳、应用面广、价值高"},
+    {v:11, lo:8,  hi:14, t:"仅支持单次再生，性能下降"},
+    {v:4,  lo:1,  hi:7,  t:"再生成本高于材料本身价值"},
+    {v:0,  lo:0,  hi:0,  t:"无法再生，用后彻底废弃"}
+  ]}
+];
+const wstate = { s1:null, s2:null, s3:null, s4:null };
+let wizLoaded = null;   // 载入的库内材料名（用于真实分对照）
+
+function wizRender(){
+  const grid = document.getElementById("wizGrid");
+  grid.innerHTML = RUBRIC.map(dim => `
+    <div class="dim">
+      <div class="dim-head"><b>${dim.name}</b><span>满分 ${dim.full}</span></div>
+      ${dim.opts.map((o, idx) => `
+        <label class="opt${wstate[dim.key] === idx ? " sel" : ""}" data-dim="${dim.key}" data-idx="${idx}">
+          <input type="radio" name="${dim.key}" ${wstate[dim.key] === idx ? "checked" : ""}>
+          <span class="dot"></span>
+          <span class="txt">${o.t}<i>${o.hi === o.lo ? o.lo : o.lo + "–" + o.hi} 分 · 计 ${o.v} 分</i></span>
+        </label>`).join("")}
+    </div>`).join("");
+  grid.querySelectorAll(".opt").forEach(el => {
+    el.addEventListener("click", () => {
+      wstate[el.dataset.dim] = +el.dataset.idx;
+      wizRender();
+    });
+  });
+  wizResult();
+}
+
+function wizResult(){
+  const scores = document.getElementById("wzScores");
+  let sum = 0, done = 0;
+  scores.innerHTML = RUBRIC.map(dim => {
+    const idx = wstate[dim.key];
+    const chosen = idx == null ? null : dim.opts[idx];
+    if (chosen) { sum += chosen.v; done++; }
+    return `<div class="wz-chip${chosen ? " done" : ""}">${dim.key.toUpperCase()}<b>${chosen ? chosen.v : "—"}</b>${chosen ? "" : "待评"}</div>`;
+  }).join("");
+  document.getElementById("wzTotal").innerHTML = `总分 <b>${done ? sum : "—"}</b>/ 100`;
+
+  const v = document.getElementById("wzVerdict");
+  const recs = document.getElementById("wzRecs");
+  const prof = userProfile();
+  const btnM = document.getElementById("btnMatch");
+  btnM.disabled = !prof;
+  if (!prof && mode === "match") setMode("budget");
+  if (done < 4) {
+    v.style.display = "none";
+    recs.innerHTML = `<span style="font-size:11.5px;color:var(--muted)">已完成 ${done}/4 项，继续选择即可看到等级、推荐与选材联动</span>`;
+    return;
+  }
+  v.style.display = "inline-block";
+  v.className = "wz-verdict " + (sum >= 60 ? "hi" : sum >= 40 ? "mid" : "lo");
+  v.textContent = sum >= 60 ? "绿色优选" : sum >= 40 ? "均衡可考虑" : "需改善 / 慎选";
+
+  const near = DATA.filter(d => effScore(d, showEst) != null)
+    .map(d => ({d, dist: Math.abs(effScore(d, showEst) - sum)}))
+    .sort((a, b) => a.dist - b.dist)
+    .filter((x, i, arr) => arr.findIndex(y => y.d.name.replace(/（.*?）/g, "") === x.d.name.replace(/（.*?）/g, "")) === i)
+    .slice(0, 3);
+  const loadedHit = wizLoaded ? DATA.find(d => d.name === wizLoaded) : null;
+  const lDim = loadedHit ? effDims(loadedHit, true) : null;
+  const loadedLine = (loadedHit && lDim)
+    ? `<div style="width:100%;font-size:11.5px;color:var(--green-deep);background:var(--green-soft);border-radius:8px;padding:5px 12px;margin-bottom:2px">对照：${loadedHit.name} ${loadedHit.score != null ? "实得" : "推定"} <b>${effScore(loadedHit, true)}</b> 分（S1 ${lDim[0]} / S2 ${lDim[1]} / S3 ${lDim[2]} / S4 ${lDim[3]}）——档位合计 ${sum} 分仅作过程演示</div>`
+    : "";
+  const okCnt = DATA.filter(d => { const e = effScore(d, showEst); return e != null && e >= sum; }).length;
+  recs.innerHTML = loadedLine
+    + `<button class="wz-go" data-go="match">按我的评分选材（达标 ${okCnt} 款）→</button>`
+    + `<span>最接近的材料：</span>` + near.map(x => {
+        const e = effScore(x.d, showEst);
+        return `<button data-rec="${x.d.name}">${x.d.name}（${x.d.score == null ? "推定 " : ""}${e} 分）</button>`;
+      }).join("");
+  recs.querySelectorAll("[data-rec]").forEach(b => {
+    b.addEventListener("click", () => {
+      const hit = DATA.find(d => d.name === b.dataset.rec);
+      if (hit) showDetail(hit);
+    });
+  });
+  const go = recs.querySelector("[data-go]");
+  if (go) go.addEventListener("click", () => {
+    setMode("match");
+    document.querySelector(".board").scrollIntoView({behavior:"smooth", block:"start"});
+  });
+  if (mode === "match") render();
+}
+
+(function initWiz(){
+  const wizLoad = document.getElementById("wizLoad");
+  DATA.forEach(d => {
+    const op = document.createElement("option");
+    op.value = d.name;
+    const sc = effScore(d, true);
+    if (sc == null) return;
+    op.textContent = `${d.name}（${sc} 分${d.score == null ? "·推" : ""}）`;
+    wizLoad.appendChild(op);
+  });
+  wizLoad.addEventListener("change", () => {
+    const hit = DATA.find(d => d.name === wizLoad.value);
+    const dims = hit ? effDims(hit, true) : null;
+    if (!dims) { wizLoaded = null; return; }
+    wizLoaded = hit.name;
+    ["s1", "s2", "s3", "s4"].forEach((k, i) => {
+      const val = dims[i];
+      const dim = RUBRIC[i];
+      let idx = dim.opts.findIndex(o => val >= o.lo && val <= o.hi);
+      if (idx < 0) idx = dim.opts.length - 1;
+      wstate[k] = idx;
+    });
+    wizRender();
+  });
+  document.getElementById("wizReset").addEventListener("click", () => {
+    wstate.s1 = wstate.s2 = wstate.s3 = wstate.s4 = null;
+    wizLoaded = null;
+    wizLoad.value = "";
+    wizRender();
+  });
+  wizRender();
+})();
+
+document.getElementById("srcSeg").addEventListener("click", e => {
+  const b = e.target.closest("button[data-src]");
+  if (!b) return;
+  srcFilter = b.dataset.src;
+  document.querySelectorAll("#srcSeg button").forEach(x => x.classList.toggle("on", x === b));
+  if (mode === "use") setMode("budget"); else render();
+});
+document.getElementById("btnBudget").addEventListener("click", () => setMode("budget"));
+document.getElementById("btnGreen").addEventListener("click", () => setMode("green"));
+document.getElementById("btnCarbon").addEventListener("click", () => setMode("carbon"));
+document.getElementById("btnUse").addEventListener("click", () => setMode("use"));
+document.getElementById("btnMatch").addEventListener("click", () => setMode("match"));
+document.getElementById("cbEst").addEventListener("change", e => { showEst = e.target.checked; render(); });
+document.getElementById("btnSearch").addEventListener("click", doSearch);
+document.getElementById("q").addEventListener("keydown", e => { if (e.key === "Enter") doSearch(); });
+document.getElementById("panelClose").addEventListener("click", () => panel.classList.remove("show"));
+
+render();
+</script>
+</body>
+</html>
